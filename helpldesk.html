@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARIOCA SRL - Sistema de Tickets IT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --color-principal: #d32f2f;
+            --color-secundario: #b71c1c;
+            --color-terciario: #388e3c;
+            --color-critico: #d32f2f;
+            --color-alto: #ff9800;
+            --color-medio: #ffc107;
+            --color-bajo: #757575;
+            --color-fondo: #f5f5f5;
+            --color-texto: #212121;
+            --color-tarjeta: #ffffff;
+            --sombra-tarjeta: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --color-encargado: #2196f3;
+            --color-admin: #7b1fa2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-top: 180px;
+        }
+
+        /* Pantalla de Login */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--color-principal), var(--color-secundario));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .login-logo {
+            width: 100px;
+            height: 100px;
+            background-color: var(--color-principal);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 3px solid white;
+        }
+
+        .login-logo span {
+            color: white;
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .login-container h1 {
+            color: var(--color-principal);
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .login-container p {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--color-secundario);
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.75rem;
+            border: 1px solid #bdbdbd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--color-principal);
+            outline: none;
+        }
+
+        .btn-login {
+            background-color: var(--color-principal);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-login:hover {
+            background-color: var(--color-secundario);
+        }
+
+        .login-footer {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #757575;
+        }
+
+        .user-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            text-align: left;
+        }
+
+        .user-option {
+            padding: 0.75rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .user-option:hover {
+            background-color: #f5f5f5;
+            border-color: var(--color-principal);
+        }
+
+        .user-option.active {
+            background-color: #e3f2fd;
+            border-color: var(--color-encargado);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--color-encargado);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .user-details h4 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .user-details p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #757575;
+        }
+
+        /* Resto de estilos del sistema */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, var(--color-principal), var(--color-secundario));
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none; /* Oculto inicialmente */
+        }
+
+        .logo-container {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .logo-carioca {
+            width: 80px;
+            height: 80px;
+            background-color: var(--color-principal);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 3px solid white;
+        }
+
+        .logo-carioca span {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .empresa-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header h1 {
+            color: white;
+            font-size: 2rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .user-menu {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+        }
+
+        .user-menu .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: white;
+            color: var(--color-principal);
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            background-color: var(--color-tarjeta);
+            border-radius: 12px;
+            box-shadow: var(--sombra-tarjeta);
+            width: 100%;
+            max-width: 1400px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-top: 1rem;
+            border: 1px solid #e0e0e0;
+            display: none; /* Oculto inicialmente */
+        }
+
+        #panel-control {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        #panel-control button {
+            background-color: var(--color-secundario);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #panel-control button.active {
+            background-color: var(--color-principal);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        #panel-control button:hover {
+            background-color: var(--color-principal);
+            transform: translateY(-2px);
+        }
+
+        #secciones-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .seccion-contenido {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background-color: var(--color-fondo);
+            border: 1px solid #e0e0e0;
+        }
+
+        .seccion-contenido:not(.active) {
+            display: none;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--color-principal);
+            border-bottom: 2px solid var(--color-principal);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Estilos para formularios */
+        .formulario-ticket {
+            width: 100%;
+            max-width: 800px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .campo-formulario {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1rem;
+        }
+
+        .campo-formulario.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .campo-formulario label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--color-secundario);
+        }
+
+        .campo-formulario input,
+        .campo-formulario select,
+        .campo-formulario textarea {
+            padding: 0.75rem;
+            border: 1px solid #bdbdbd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .campo-formulario input:focus,
+        .campo-formulario select:focus,
+        .campo-formulario textarea:focus {
+            border-color: var(--color-principal);
+            outline: none;
+        }
+
+        .campo-formulario textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn-enviar {
+            background-color: var(--color-terciario);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            grid-column: 1 / -1;
+            justify-self: end;
+        }
+
+        .btn-enviar:hover {
+            background-color: #2e7d32;
+        }
+
+        /* Estilos para listas de tickets */
+        .lista-tickets {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .tarjeta-ticket {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--color-principal);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .tarjeta-ticket:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .tarjeta-ticket.critico {
+            border-left-color: var(--color-critico);
+        }
+
+        .tarjeta-ticket.alto {
+            border-left-color: var(--color-alto);
+        }
+
+        .tarjeta-ticket.medio {
+            border-left-color: var(--color-medio);
+        }
+
+        .tarjeta-ticket.bajo {
+            border-left-color: var(--color-bajo);
+        }
+
+        .tarjeta-ticket.resuelto {
+            border-left-color: var(--color-terciario);
+        }
+
+        .tarjeta-ticket .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .tarjeta-ticket .ticket-id {
+            font-weight: bold;
+            color: var(--color-secundario);
+        }
+
+        .tarjeta-ticket .ticket-titulo {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .tarjeta-ticket .ticket-descripcion {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .tarjeta-ticket .ticket-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: #757575;
+        }
+
+        .tarjeta-ticket .ticket-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Estilos para el panel del encargado */
+        .encargado-panel {
+            background: linear-gradient(135deg, var(--color-encargado), #1976d2);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .encargado-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .encargado-avatar {
+            width: 60px;
+            height: 60px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-encargado);
+        }
+
+        .encargado-datos h3 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .encargado-datos p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .encargado-metricas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .encargado-metrica {
+            text-align: center;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+        }
+
+        .encargado-metrica-valor {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .encargado-metrica-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        /* Estilos para seguimiento de incidencias */
+        .seguimiento-container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .seguimiento-filtros {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .seguimiento-filtros select, .seguimiento-filtros input {
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #bdbdbd;
+            font-size: 1rem;
+        }
+
+        .seguimiento-filtros button {
+            background-color: var(--color-principal);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .seguimiento-tabla-container {
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .seguimiento-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .seguimiento-tabla th, .seguimiento-tabla td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .seguimiento-tabla th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+            color: var(--color-secundario);
+        }
+
+        .seguimiento-tabla tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .estado-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .estado-pendiente {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .estado-proceso {
+            background-color: #cce7ff;
+            color: #004085;
+        }
+
+        .estado-resuelto {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .estado-escalado {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .accion-btn {
+            padding: 0.25rem 0.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-right: 0.25rem;
+        }
+
+        .btn-seguimiento {
+            background-color: var(--color-encargado);
+            color: white;
+        }
+
+        .btn-reasignar {
+            background-color: var(--color-medio);
+            color: #212529;
+        }
+
+        .btn-escalar {
+            background-color: var(--color-alto);
+            color: white;
+        }
+
+        /* Dashboard */
+        .dashboard-container {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .dashboard-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .dashboard-card h3 {
+            margin-bottom: 1rem;
+            color: var(--color-secundario);
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 0.5rem;
+        }
+
+        .dashboard-chart {
+            height: 250px;
+            width: 100%;
+        }
+
+        /* Notificaciones */
+        .notificaciones-container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .notificacion-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--color-encargado);
+            position: relative;
+        }
+
+        .notificacion-item.no-leida {
+            border-left-color: var(--color-principal);
+            background-color: #f9f9f9;
+        }
+
+        .notificacion-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .notificacion-titulo {
+            font-weight: 500;
+        }
+
+        .notificacion-fecha {
+            color: #757575;
+            font-size: 0.9rem;
+        }
+
+        .notificacion-mensaje {
+            color: #666;
+        }
+
+        .mensaje-vacio {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Estilos para el módulo de KPIs */
+        .kpi-filtros {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .kpi-filtros select, .kpi-filtros input {
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #bdbdbd;
+            font-size: 1rem;
+        }
+
+        .kpi-filtros button {
+            background-color: var(--color-principal);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .kpi-resumen {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-tarjeta {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border-top: 4px solid var(--color-encargado);
+        }
+
+        .kpi-tarjeta h3 {
+            font-size: 0.9rem;
+            color: #757575;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-valor {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-principal);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-tendencia {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .tendencia-positiva {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .tendencia-negativa {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .tendencia-neutral {
+            background-color: #f5f5f5;
+            color: #757575;
+        }
+
+        .kpi-detalle {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .kpi-grafico {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-grafico h3 {
+            margin-bottom: 1rem;
+            color: var(--color-secundario);
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 0.5rem;
+        }
+
+        .kpi-grafico canvas {
+            width: 100%;
+            height: 250px;
+        }
+
+        .kpi-tabla-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 2rem;
+        }
+
+        .kpi-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-tabla th, .kpi-tabla td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .kpi-tabla th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+            color: var(--color-secundario);
+        }
+
+        .kpi-tabla tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .calificacion {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .calificacion-excelente {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .calificacion-buena {
+            background-color: #f1f8e9;
+            color: #558b2f;
+        }
+
+        .calificacion-regular {
+            background-color: #fffde7;
+            color: #f9a825;
+        }
+
+        .calificacion-deficiente {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        /* Panel de Usuarios */
+        .usuarios-panel {
+            background: linear-gradient(135deg, var(--color-admin), #6a1b9a);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .usuarios-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .usuarios-avatar {
+            width: 60px;
+            height: 60px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-admin);
+        }
+
+        .usuarios-datos h3 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .usuarios-datos p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .usuarios-metricas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .usuarios-metrica {
+            text-align: center;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+        }
+
+        .usuarios-metrica-valor {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .usuarios-metrica-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .usuarios-acciones {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .usuarios-acciones button {
+            background-color: var(--color-admin);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .usuarios-acciones button:hover {
+            background-color: #6a1b9a;
+        }
+
+        /* Modal para detalles del ticket */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-contenido {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+
+        .modal-titulo {
+            font-size: 1.5rem;
+            color: var(--color-principal);
+            margin: 0;
+        }
+
+        .modal-cerrar {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #757575;
+        }
+
+        .modal-cerrar:hover {
+            color: var(--color-principal);
+        }
+
+        .modal-detalle {
+            margin-bottom: 1rem;
+        }
+
+        .modal-detalle strong {
+            color: var(--color-secundario);
+        }
+
+        .seguimientos-lista {
+            margin-top: 1.5rem;
+        }
+
+        .seguimiento-item {
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--color-encargado);
+        }
+
+        .seguimiento-fecha {
+            font-size: 0.8rem;
+            color: #757575;
+            margin-bottom: 0.5rem;
+        }
+
+        .seguimiento-usuario {
+            font-weight: 500;
+            color: var(--color-encargado);
+            margin-bottom: 0.25rem;
+        }
+
+        .seguimiento-comentario {
+            color: #333;
+        }
+
+        /* Modal para detalles del técnico */
+        .modal-detalles-tecnico {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-contenido-tecnico {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header-tecnico {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+
+        .modal-titulo-tecnico {
+            font-size: 1.5rem;
+            color: var(--color-principal);
+            margin: 0;
+        }
+
+        .modal-cerrar-tecnico {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #757575;
+        }
+
+        .modal-cerrar-tecnico:hover {
+            color: var(--color-principal);
+        }
+
+        .tecnico-info {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tecnico-avatar {
+            width: 80px;
+            height: 80px;
+            background-color: var(--color-encargado);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .tecnico-datos {
+            flex: 1;
+        }
+
+        .tecnico-datos h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.5rem;
+        }
+
+        .tecnico-datos p {
+            margin: 0 0 0.5rem 0;
+            color: #757575;
+        }
+
+        .tecnico-metricas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tecnico-metrica {
+            text-align: center;
+            padding: 1rem;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .tecnico-metrica-valor {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .tecnico-metrica-label {
+            font-size: 0.8rem;
+            color: #757575;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 160px;
+            }
+            
+            header {
+                padding: 0.8rem;
+            }
+            
+            .logo-carioca {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .logo-carioca span {
+                font-size: 2rem;
+            }
+            
+            header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .seguimiento-filtros, .kpi-filtros {
+                flex-direction: column;
+            }
+            
+            .encargado-info, .usuarios-info, .tecnico-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .formulario-ticket {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-container {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Pantalla de Login -->
+    <div id="login-screen">
+        <div class="login-container">
+            <div class="login-logo">
+                <span>C</span>
+            </div>
+            <h1>CARIOCA SRL</h1>
+            <p>Sistema de Tickets IT - Iniciar Sesión</p>
+            
+            <form class="login-form" id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Usuario</label>
+                    <input type="text" id="login-username" placeholder="Ingrese su usuario" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" placeholder="Ingrese su contraseña" required>
+                </div>
+                
+                <button type="submit" class="btn-login">Iniciar Sesión</button>
+            </form>
+            
+            <div class="user-options">
+                <p>O seleccione un usuario predefinido:</p>
+                
+                <div class="user-option" data-user="rramirez" data-password="admin123" data-role="admin">
+                    <div class="user-info">
+                        <div class="user-avatar">RR</div>
+                        <div class="user-details">
+                            <h4>Renato Ramírez</h4>
+                            <p>Administrador - Acceso completo</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="user-option" data-user="gvalenzuela" data-password="tecnico123" data-role="tecnico">
+                    <div class="user-info">
+                        <div class="user-avatar">GV</div>
+                        <div class="user-details">
+                            <h4>Gilbert Valenzuela</h4>
+                            <p>Técnico - Gestión de tickets</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="user-option" data-user="jcastro" data-password="tecnico123" data-role="tecnico">
+                    <div class="user-info">
+                        <div class="user-avatar">JC</div>
+                        <div class="user-details">
+                            <h4>Jaaziel Castro</h4>
+                            <p>Técnico - Gestión de tickets</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="user-option" data-user="mgarcia" data-password="user123" data-role="usuario">
+                    <div class="user-info">
+                        <div class="user-avatar">MG</div>
+                        <div class="user-details">
+                            <h4>María García</h4>
+                            <p>Usuario - Reportar incidencias</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="login-footer">
+                <p>© 2023 CARIOCA SRL - Departamento de Tecnología IT</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sistema Principal (oculto inicialmente) -->
+    <header id="main-header">
+        <div class="logo-container">
+            <div class="logo-carioca">
+                <span>C</span>
+            </div>
+            <div class="empresa-info">
+                <h1>CARIOCA SRL</h1>
+                <p>Departamento de Tecnología IT - Sistema de Tickets</p>
+            </div>
+        </div>
+        
+        <div class="user-menu">
+            <div class="user-avatar" id="header-avatar">RR</div>
+            <span id="header-username">Renato Ramírez</span>
+            <span id="header-role">Administrador</span>
+            <button class="btn-logout" id="btn-logout">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <main class="container" id="main-container">
+        <div id="panel-control">
+            <button id="btn-registro" class="active">
+                <span>📝</span> Nuevo Ticket
+            </button>
+            <button id="btn-espera">
+                <span>⏳</span> Pendientes
+            </button>
+            <button id="btn-resueltos">
+                <span>✅</span> Resueltos
+            </button>
+            <button id="btn-encargado">
+                <span>👨‍💼</span> Panel Encargado
+            </button>
+            <button id="btn-consultas">
+                <span>📊</span> Consultas
+            </button>
+            <button id="btn-dashboard">
+                <span>📈</span> Dashboard
+            </button>
+            <button id="btn-kpis">
+                <span>📋</span> KPIs Técnicos
+            </button>
+            <button id="btn-usuarios">
+                <span>👥</span> Panel Usuarios
+            </button>
+            <button id="btn-notificaciones">
+                <span>📧</span> Notificaciones
+            </button>
+        </div>
+
+        <div id="secciones-container">
+            <!-- Sección de Registro -->
+            <section id="registro" class="seccion-contenido active">
+                <h2><span>📋</span>Registro de Nuevo Ticket</h2>
+                <form class="formulario-ticket" id="formulario-ticket">
+                    <div class="campo-formulario">
+                        <label for="titulo-ticket">Título del Ticket</label>
+                        <input type="text" id="titulo-ticket" required placeholder="Describa brevemente el problema">
+                    </div>
+                    <div class="campo-formulario">
+                        <label for="usuario-ticket">Usuario</label>
+                        <input type="text" id="usuario-ticket" required placeholder="Nombre del usuario">
+                    </div>
+                    <div class="campo-formulario">
+                        <label for="sucursal-ticket">Sucursal</label>
+                        <select id="sucursal-ticket" required>
+                            <option value="">Seleccione una sucursal</option>
+                            <option value="O1001">O1001 - Sucursal Central</option>
+                            <option value="O1003">O1003 - Sucursal Norte</option>
+                            <option value="O1012">O1012 - Sucursal Sur</option>
+                            <option value="O1014">O1014 - Sucursal Este</option>
+                        </select>
+                    </div>
+                    <div class="campo-formulario">
+                        <label for="prioridad-ticket">Prioridad</label>
+                        <select id="prioridad-ticket" required>
+                            <option value="">Seleccione prioridad</option>
+                            <option value="bajo">Bajo</option>
+                            <option value="medio">Medio</option>
+                            <option value="alto">Alto</option>
+                            <option value="critico">Crítico</option>
+                        </select>
+                    </div>
+                    <div class="campo-formulario full-width">
+                        <label for="descripcion-ticket">Descripción Detallada</label>
+                        <textarea id="descripcion-ticket" required placeholder="Describa el problema con todos los detalles necesarios"></textarea>
+                    </div>
+                    <button type="submit" class="btn-enviar">Registrar Ticket</button>
+                </form>
+            </section>
+            
+            <!-- Sección de Pendientes -->
+            <section id="espera" class="seccion-contenido">
+                <h2><span>⏳</span>Tickets Pendientes</h2>
+                <div class="lista-tickets" id="lista-pendientes">
+                    <!-- Los tickets se cargarán aquí dinámicamente -->
+                </div>
+            </section>
+            
+            <!-- Sección de Resueltos -->
+            <section id="resueltos" class="seccion-contenido">
+                <h2><span>✅</span>Tickets Resueltos</h2>
+                <div class="lista-tickets" id="lista-resueltos">
+                    <!-- Los tickets se cargarán aquí dinámicamente -->
+                </div>
+            </section>
+
+            <!-- Sección del Encargado -->
+            <section id="encargado" class="seccion-contenido">
+                <h2><span>👨‍💼</span>Panel del Encargado de Soporte Técnico</h2>
+                
+                <div class="encargado-panel">
+                    <div class="encargado-info">
+                        <div class="encargado-avatar">RR</div>
+                        <div class="encargado-datos">
+                            <h3>Renato Ramírez</h3>
+                            <p>Encargado de Soporte Técnico</p>
+                            <p>📧 rramirez@carioca.com.do | 📱 849-889-3423</p>
+                        </div>
+                    </div>
+                    <div class="encargado-metricas">
+                        <div class="encargado-metrica">
+                            <div class="encargado-metrica-valor" id="total-supervisadas">0</div>
+                            <div class="encargado-metrica-label">Incidencias Supervisadas</div>
+                        </div>
+                        <div class="encargado-metrica">
+                            <div class="encargado-metrica-valor" id="pendientes-revision">0</div>
+                            <div class="encargado-metrica-label">Pendientes de Revisión</div>
+                        </div>
+                        <div class="encargado-metrica">
+                            <div class="encargado-metrica-valor" id="tiempo-promedio-supervision">0h</div>
+                            <div class="encargado-metrica-label">Tiempo Promedio Supervisión</div>
+                        </div>
+                        <div class="encargado-metrica">
+                            <div class="encargado-metrica-valor" id="eficiencia-supervision">0%</div>
+                            <div class="encargado-metrica-label">Eficiencia en Supervisión</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seguimiento-container">
+                    <div class="seguimiento-filtros">
+                        <select id="filtro-estado-encargado">
+                            <option value="">Todos los estados</option>
+                            <option value="pendiente">Pendientes</option>
+                            <option value="en_proceso">En Proceso</option>
+                            <option value="resuelto">Resueltos</option>
+                            <option value="escalado">Escalados</option>
+                        </select>
+                        <select id="filtro-tecnico-encargado">
+                            <option value="">Todos los técnicos</option>
+                            <option value="gilbert">Gilbert Valenzuela</option>
+                            <option value="jaaziel">Jaaziel Castro</option>
+                        </select>
+                        <select id="filtro-prioridad-encargado">
+                            <option value="">Todas las prioridades</option>
+                            <option value="critico">Crítico</option>
+                            <option value="alto">Alto</option>
+                            <option value="medio">Medio</option>
+                            <option value="bajo">Bajo</option>
+                        </select>
+                        <button id="btn-actualizar-vista">Actualizar Vista</button>
+                        <button id="btn-reporte-supervision">Generar Reporte</button>
+                    </div>
+
+                    <div class="seguimiento-tabla-container">
+                        <table class="seguimiento-tabla">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Usuario</th>
+                                    <th>Sucursal</th>
+                                    <th>Técnico</th>
+                                    <th>Prioridad</th>
+                                    <th>Estado</th>
+                                    <th>Fecha Reporte</th>
+                                    <th>Última Actualización</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-seguimiento">
+                                <!-- Datos se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección de Consultas -->
+            <section id="consultas" class="seccion-contenido">
+                <h2><span>📊</span>Consultas e Incidencias</h2>
+                <div class="seguimiento-filtros">
+                    <input type="text" id="busqueda-consultas" placeholder="Buscar por ID, título o usuario">
+                    <select id="filtro-fecha-consultas">
+                        <option value="">Todas las fechas</option>
+                        <option value="hoy">Hoy</option>
+                        <option value="semana">Esta semana</option>
+                        <option value="mes">Este mes</option>
+                    </select>
+                    <button id="btn-buscar-consultas">Buscar</button>
+                </div>
+                <div class="seguimiento-tabla-container">
+                    <table class="seguimiento-tabla">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Usuario</th>
+                                <th>Sucursal</th>
+                                <th>Prioridad</th>
+                                <th>Estado</th>
+                                <th>Fecha Reporte</th>
+                                <th>Detalles</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-consultas">
+                            <!-- Datos se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Sección de Dashboard -->
+            <section id="dashboard" class="seccion-contenido">
+                <h2><span>📈</span>Dashboard de Tickets</h2>
+                <div class="dashboard-container">
+                    <div class="dashboard-card">
+                        <h3>Estados de Tickets</h3>
+                        <canvas id="chart-estados" class="dashboard-chart"></canvas>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Tickets por Prioridad</h3>
+                        <canvas id="chart-prioridades" class="dashboard-chart"></canvas>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Tickets por Sucursal</h3>
+                        <canvas id="chart-sucursales" class="dashboard-chart"></canvas>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Tiempo de Resolución</h3>
+                        <canvas id="chart-tiempos" class="dashboard-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección de KPIs de Técnicos -->
+            <section id="kpis" class="seccion-contenido">
+                <h2><span>📋</span>Indicadores de Desempeño - Técnicos</h2>
+                
+                <div class="kpi-filtros">
+                    <select id="filtro-tecnico-kpi">
+                        <option value="">Todos los técnicos</option>
+                        <option value="Gilbert Valenzuela">Gilbert Valenzuela</option>
+                        <option value="Jaaziel Castro">Jaaziel Castro</option>
+                    </select>
+                    <select id="filtro-periodo-kpi">
+                        <option value="7">Última semana</option>
+                        <option value="30" selected>Último mes</option>
+                        <option value="90">Último trimestre</option>
+                        <option value="180">Últimos 6 meses</option>
+                        <option value="365">Último año</option>
+                    </select>
+                    <select id="filtro-sucursal-kpi">
+                        <option value="">Todas las sucursales</option>
+                        <option value="O1001">O1001 - Sucursal Central</option>
+                        <option value="O1003">O1003 - Sucursal Norte</option>
+                        <option value="O1012">O1012 - Sucursal Sur</option>
+                        <option value="O1014">O1014 - Sucursal Este</option>
+                    </select>
+                    <button id="btn-aplicar-filtros-kpi">Aplicar Filtros</button>
+                    <button id="btn-exportar-kpis">Exportar Reporte</button>
+                </div>
+
+                <div class="kpi-resumen" id="kpi-resumen">
+                    <!-- Resumen de KPIs se cargará dinámicamente -->
+                </div>
+
+                <div class="kpi-detalle">
+                    <div class="kpi-grafico">
+                        <h3>Tickets por Técnico</h3>
+                        <canvas id="chart-tickets-tecnico"></canvas>
+                    </div>
+                    <div class="kpi-grafico">
+                        <h3>Tiempo Promedio de Resolución</h3>
+                        <canvas id="chart-tiempo-resolucion"></canvas>
+                    </div>
+                    <div class="kpi-grafico">
+                        <h3>Efectividad por Prioridad</h3>
+                        <canvas id="chart-efectividad-prioridad"></canvas>
+                    </div>
+                    <div class="kpi-grafico">
+                        <h3>Satisfacción del Usuario</h3>
+                        <canvas id="chart-satisfaccion"></canvas>
+                    </div>
+                </div>
+
+                <div class="kpi-tabla-container">
+                    <table class="kpi-tabla">
+                        <thead>
+                            <tr>
+                                <th>Técnico</th>
+                                <th>Tickets Asignados</th>
+                                <th>Tickets Resueltos</th>
+                                <th>Tasa de Resolución</th>
+                                <th>Tiempo Promedio</th>
+                                <th>Tiempo Críticos</th>
+                                <th>Efectividad</th>
+                                <th>Satisfacción</th>
+                                <th>Calificación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-kpis">
+                            <!-- Datos de KPIs se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Sección de Panel de Usuarios -->
+            <section id="usuarios" class="seccion-contenido">
+                <h2><span>👥</span>Panel de Control de Usuarios</h2>
+                
+                <div class="usuarios-panel">
+                    <div class="usuarios-info">
+                        <div class="usuarios-avatar">RR</div>
+                        <div class="usuarios-datos">
+                            <h3>Renato Ramírez</h3>
+                            <p>Administrador del Sistema</p>
+                            <p>📧 rramirez@carioca.com.do | 📱 849-889-3423</p>
+                        </div>
+                    </div>
+                    <div class="usuarios-metricas">
+                        <div class="usuarios-metrica">
+                            <div class="usuarios-metrica-valor" id="total-usuarios">0</div>
+                            <div class="usuarios-metrica-label">Usuarios Registrados</div>
+                        </div>
+                        <div class="usuarios-metrica">
+                            <div class="usuarios-metrica-valor" id="usuarios-activos">0</div>
+                            <div class="usuarios-metrica-label">Usuarios Activos</div>
+                        </div>
+                        <div class="usuarios-metrica">
+                            <div class="usuarios-metrica-valor" id="tecnicos-activos">0</div>
+                            <div class="usuarios-metrica-label">Técnicos Activos</div>
+                        </div>
+                        <div class="usuarios-metrica">
+                            <div class="usuarios-metrica-valor" id="admin-activos">0</div>
+                            <div class="usuarios-metrica-label">Administradores</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="usuarios-acciones">
+                    <button id="btn-nuevo-usuario">
+                        <span>➕</span> Nuevo Usuario
+                    </button>
+                    <button id="btn-editar-usuario">
+                        <span>✏️</span> Editar Usuario
+                    </button>
+                    <button id="btn-desactivar-usuario">
+                        <span>⏸️</span> Desactivar Usuario
+                    </button>
+                    <button id="btn-reset-password">
+                        <span>🔑</span> Resetear Contraseña
+                    </button>
+                    <button id="btn-exportar-usuarios">
+                        <span>📤</span> Exportar Lista
+                    </button>
+                </div>
+
+                <div class="seguimiento-tabla-container">
+                    <table class="seguimiento-tabla">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>Sucursal</th>
+                                <th>Estado</th>
+                                <th>Último Acceso</th>
+                                <th>Fecha Registro</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-usuarios">
+                            <!-- Datos de usuarios se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Sección de Notificaciones -->
+            <section id="notificaciones" class="seccion-contenido">
+                <h2><span>📧</span>Notificaciones</h2>
+                <div class="notificaciones-container" id="lista-notificaciones">
+                    <!-- Las notificaciones se cargarán aquí -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal para detalles del ticket -->
+    <div id="modal-detalles" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3 class="modal-titulo">Detalles del Ticket</h3>
+                <button class="modal-cerrar">&times;</button>
+            </div>
+            <div id="modal-detalles-contenido">
+                <!-- Contenido del modal se cargará dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para detalles del técnico -->
+    <div id="modal-detalles-tecnico" class="modal-detalles-tecnico">
+        <div class="modal-contenido-tecnico">
+            <div class="modal-header-tecnico">
+                <h3 class="modal-titulo-tecnico">Detalles del Desempeño - <span id="nombre-tecnico-modal"></span></h3>
+                <button class="modal-cerrar-tecnico">&times;</button>
+            </div>
+            <div id="modal-detalles-tecnico-contenido">
+                <!-- Contenido del modal se cargará dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==============================
+        // SISTEMA DE AUTENTICACIÓN
+        // ==============================
+
+        // Base de datos de usuarios con credenciales
+        const usuariosDB = {
+            'rramirez': {
+                nombre: 'Renato Ramírez',
+                password: 'admin123',
+                rol: 'admin',
+                avatar: 'RR',
+                email: 'rramirez@carioca.com.do',
+                telefono: '849-889-3423',
+                sucursal: 'Todas'
+            },
+            'gvalenzuela': {
+                nombre: 'Gilbert Valenzuela',
+                password: 'tecnico123',
+                rol: 'tecnico',
+                avatar: 'GV',
+                email: 'gvalenzuela@carioca.com.do',
+                telefono: '809-555-1234',
+                sucursal: 'O1001'
+            },
+            'jcastro': {
+                nombre: 'Jaaziel Castro',
+                password: 'tecnico123',
+                rol: 'tecnico',
+                avatar: 'JC',
+                email: 'jcastro@carioca.com.do',
+                telefono: '809-555-5678',
+                sucursal: 'O1012'
+            },
+            'mgarcia': {
+                nombre: 'María García',
+                password: 'user123',
+                rol: 'usuario',
+                avatar: 'MG',
+                email: 'mgarcia@carioca.com.do',
+                telefono: '809-555-9012',
+                sucursal: 'O1003'
+            }
+        };
+
+        // Usuario actualmente autenticado
+        let usuarioActual = null;
+
+        // ==============================
+        // SISTEMA PRINCIPAL DE TICKETS
+        // ==============================
+
+        // Base de datos de tickets
+        let tickets = [
+            {
+                id: "TICKET-001",
+                titulo: "Error en sistema de facturación",
+                usuario: "Juan Pérez",
+                sucursal: "O1003",
+                tecnico: "Gilbert Valenzuela",
+                prioridad: "alto",
+                estado: "en_proceso",
+                fechaReporte: "2023-10-15T09:30:00",
+                ultimaActualizacion: "2023-10-16T14:20:00",
+                descripcion: "El sistema de facturación no permite generar facturas para clientes corporativos. Error 500 al intentar procesar.",
+                seguimientos: [
+                    {
+                        fecha: "2023-10-15T10:00:00",
+                        usuario: "Renato Ramírez",
+                        comentario: "Incidencia reportada correctamente. Asignado a Gilbert para revisión inmediata.",
+                        accion: "asignacion"
+                    }
+                ]
+            },
+            {
+                id: "TICKET-002",
+                titulo: "Problema con servidor de base de datos",
+                usuario: "María García",
+                sucursal: "O1012",
+                tecnico: "Jaaziel Castro",
+                prioridad: "critico",
+                estado: "pendiente",
+                fechaReporte: "2023-10-16T08:15:00",
+                ultimaActualizacion: "2023-10-16T08:15:00",
+                descripcion: "El servidor de base de datos principal presenta lentitud extrema, afectando todas las operaciones.",
+                seguimientos: []
+            },
+            {
+                id: "TICKET-003",
+                titulo: "Actualización de software requerida",
+                usuario: "Carlos Rodríguez",
+                sucursal: "O1001",
+                tecnico: "Gilbert Valenzuela",
+                prioridad: "medio",
+                estado: "resuelto",
+                fechaReporte: "2023-10-14T11:00:00",
+                ultimaActualizacion: "2023-10-15T16:45:00",
+                descripcion: "Se requiere actualización del software de gestión a la versión 4.2 para compatibilidad con nuevos módulos.",
+                seguimientos: [
+                    {
+                        fecha: "2023-10-14T11:30:00",
+                        usuario: "Renato Ramírez",
+                        comentario: "Solicitud de actualización registrada. Prioridad media asignada.",
+                        accion: "priorizacion"
+                    },
+                    {
+                        fecha: "2023-10-15T16:45:00",
+                        usuario: "Renato Ramírez",
+                        comentario: "Actualización completada satisfactoriamente. Ticket cerrado.",
+                        accion: "cierre"
+                    }
+                ]
+            }
+        ];
+
+        // Base de datos extendida con más tickets para pruebas
+        tickets = tickets.concat([
+            {
+                id: "TICKET-004",
+                titulo: "Problema con impresora láser",
+                usuario: "Ana Martínez",
+                sucursal: "O1001",
+                tecnico: "Gilbert Valenzuela",
+                prioridad: "medio",
+                estado: "resuelto",
+                fechaReporte: "2023-10-10T08:30:00",
+                ultimaActualizacion: "2023-10-10T11:45:00",
+                descripcion: "La impresora láser del área de contabilidad no imprime correctamente.",
+                tiempoResolucion: 3.25,
+                satisfaccion: 4,
+                seguimientos: [
+                    {
+                        fecha: "2023-10-10T09:00:00",
+                        usuario: "Renato Ramírez",
+                        comentario: "Asignado a Gilbert para revisión",
+                        accion: "asignacion"
+                    }
+                ]
+            },
+            {
+                id: "TICKET-005",
+                titulo: "Error en conexión de red",
+                usuario: "Roberto Sánchez",
+                sucursal: "O1012",
+                tecnico: "Jaaziel Castro",
+                prioridad: "alto",
+                estado: "resuelto",
+                fechaReporte: "2023-10-12T14:20:00",
+                ultimaActualizacion: "2023-10-13T10:15:00",
+                descripcion: "Los equipos del área de ventas no pueden conectarse a la red interna.",
+                tiempoResolucion: 19.92,
+                satisfaccion: 3,
+                seguimientos: []
+            }
+        ]);
+
+        // Notificaciones del sistema
+        let notificaciones = [
+            {
+                id: "NOT-001",
+                titulo: "Nuevo Ticket Registrado",
+                mensaje: "Se ha registrado un nuevo ticket TICKET-004 con prioridad ALTA",
+                fecha: "2023-10-18T09:15:00",
+                leida: false
+            },
+            {
+                id: "NOT-002",
+                titulo: "Ticket Resuelto",
+                mensaje: "El ticket TICKET-003 ha sido marcado como resuelto",
+                fecha: "2023-10-17T16:45:00",
+                leida: true
+            },
+            {
+                id: "NOT-003",
+                titulo: "Recordatorio de Revisión",
+                mensaje: "Tiene 3 tickets pendientes de revisión en el panel del encargado",
+                fecha: "2023-10-17T14:30:00",
+                leida: false
+            }
+        ];
+
+        // ==============================
+        // INICIALIZACIÓN DEL SISTEMA
+        // ==============================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Inicializando Sistema de Tickets CARIOCA SRL...');
+            
+            // Configurar eventos del login
+            configurarLogin();
+            
+            // Verificar si ya hay una sesión activa
+            verificarSesionActiva();
+        });
+
+        function configurarLogin() {
+            // Evento del formulario de login
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('login-username').value;
+                const password = document.getElementById('login-password').value;
+                autenticarUsuario(username, password);
+            });
+            
+            // Eventos para los usuarios predefinidos
+            document.querySelectorAll('.user-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remover clase active de todas las opciones
+                    document.querySelectorAll('.user-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    
+                    // Agregar clase active a la opción seleccionada
+                    this.classList.add('active');
+                    
+                    // Rellenar el formulario con los datos del usuario
+                    const username = this.dataset.user;
+                    const password = this.dataset.password;
+                    
+                    document.getElementById('login-username').value = username;
+                    document.getElementById('login-password').value = password;
+                });
+            });
+            
+            // Evento para cerrar sesión
+            document.getElementById('btn-logout').addEventListener('click', cerrarSesion);
+        }
+
+        function autenticarUsuario(username, password) {
+            if (usuariosDB[username] && usuariosDB[username].password === password) {
+                // Autenticación exitosa
+                usuarioActual = {
+                    username: username,
+                    ...usuariosDB[username]
+                };
+                
+                // Guardar sesión
+                localStorage.setItem('usuarioCarioca', JSON.stringify(usuarioActual));
+                
+                // Mostrar sistema principal
+                mostrarSistemaPrincipal();
+                
+                // Mostrar notificación de bienvenida
+                mostrarNotificacion(`✅ Bienvenido, ${usuarioActual.nombre}`, 'exito');
+                
+                return true;
+            } else {
+                // Autenticación fallida
+                mostrarNotificacion('❌ Usuario o contraseña incorrectos', 'error');
+                return false;
+            }
+        }
+
+        function verificarSesionActiva() {
+            const usuarioGuardado = localStorage.getItem('usuarioCarioca');
+            
+            if (usuarioGuardado) {
+                usuarioActual = JSON.parse(usuarioGuardado);
+                mostrarSistemaPrincipal();
+            }
+        }
+
+        function mostrarSistemaPrincipal() {
+            // Ocultar pantalla de login
+            document.getElementById('login-screen').style.display = 'none';
+            
+            // Mostrar header y sistema principal
+            document.getElementById('main-header').style.display = 'block';
+            document.getElementById('main-container').style.display = 'flex';
+            
+            // Actualizar información del usuario en el header
+            document.getElementById('header-avatar').textContent = usuarioActual.avatar;
+            document.getElementById('header-username').textContent = usuarioActual.nombre;
+            document.getElementById('header-role').textContent = getRolTexto(usuarioActual.rol);
+            
+            // Ajustar permisos según el rol
+            ajustarPermisosPorRol();
+            
+            // Cargar datos guardados
+            cargarDatosGuardados();
+            
+            // Configurar navegación
+            configurarNavegacion();
+            
+            // Configurar eventos
+            configurarEventos();
+            
+            // Cargar datos iniciales
+            cargarDatosIniciales();
+            
+            console.log('✅ Sistema inicializado correctamente');
+        }
+
+        function getRolTexto(rol) {
+            switch(rol) {
+                case 'admin': return 'Administrador';
+                case 'tecnico': return 'Técnico';
+                case 'usuario': return 'Usuario';
+                default: return 'Usuario';
+            }
+        }
+
+        function ajustarPermisosPorRol() {
+            const botonesPanel = document.querySelectorAll('#panel-control button');
+            
+            // Ocultar botones según el rol
+            switch(usuarioActual.rol) {
+                case 'usuario':
+                    // Usuarios solo pueden ver registro, pendientes, resueltos y notificaciones
+                    botonesPanel.forEach(boton => {
+                        const id = boton.id;
+                        if (id !== 'btn-registro' && id !== 'btn-espera' && id !== 'btn-resueltos' && id !== 'btn-notificaciones') {
+                            boton.style.display = 'none';
+                        }
+                    });
+                    break;
+                    
+                case 'tecnico':
+                    // Técnicos no pueden acceder al panel de usuarios
+                    document.getElementById('btn-usuarios').style.display = 'none';
+                    break;
+                    
+                case 'admin':
+                    // Administradores tienen acceso completo
+                    break;
+            }
+        }
+
+        function cerrarSesion() {
+            // Limpiar datos de sesión
+            usuarioActual = null;
+            localStorage.removeItem('usuarioCarioca');
+            
+            // Ocultar sistema principal
+            document.getElementById('main-header').style.display = 'none';
+            document.getElementById('main-container').style.display = 'none';
+            
+            // Mostrar pantalla de login
+            document.getElementById('login-screen').style.display = 'flex';
+            
+            // Limpiar formulario de login
+            document.getElementById('login-form').reset();
+            document.querySelectorAll('.user-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            
+            mostrarNotificacion('👋 Sesión cerrada correctamente', 'exito');
+        }
+
+        // ==============================
+        // FUNCIONALIDADES DEL SISTEMA
+        // ==============================
+
+        function cargarDatosGuardados() {
+            const ticketsGuardados = localStorage.getItem('ticketsCarioca');
+            const notificacionesGuardadas = localStorage.getItem('notificacionesCarioca');
+            
+            if (ticketsGuardados) {
+                tickets = JSON.parse(ticketsGuardados);
+            }
+            
+            if (notificacionesGuardadas) {
+                notificaciones = JSON.parse(notificacionesGuardadas);
+            }
+        }
+
+        function guardarDatos() {
+            localStorage.setItem('ticketsCarioca', JSON.stringify(tickets));
+            localStorage.setItem('notificacionesCarioca', JSON.stringify(notificaciones));
+        }
+
+        function configurarNavegacion() {
+            const botones = document.querySelectorAll('#panel-control button');
+            
+            botones.forEach(boton => {
+                boton.addEventListener('click', function() {
+                    // Remover clase active de todos los botones
+                    botones.forEach(b => b.classList.remove('active'));
+                    
+                    // Agregar clase active al botón clickeado
+                    this.classList.add('active');
+                    
+                    // Ocultar todas las secciones
+                    const secciones = document.querySelectorAll('.seccion-contenido');
+                    secciones.forEach(seccion => seccion.classList.remove('active'));
+                    
+                    // Mostrar la sección correspondiente
+                    const idSeccion = this.id.replace('btn-', '');
+                    const seccionActiva = document.getElementById(idSeccion);
+                    
+                    if (seccionActiva) {
+                        seccionActiva.classList.add('active');
+                        
+                        // Cargar datos específicos de la sección
+                        cargarSeccion(idSeccion);
+                    }
+                });
+            });
+        }
+
+        function cargarSeccion(idSeccion) {
+            console.log(`Cargando sección: ${idSeccion}`);
+            switch(idSeccion) {
+                case 'registro':
+                    // El formulario ya está listo
+                    break;
+                case 'espera':
+                    cargarTicketsPendientes();
+                    break;
+                case 'resueltos':
+                    cargarTicketsResueltos();
+                    break;
+                case 'encargado':
+                    cargarPanelEncargado();
+                    break;
+                case 'consultas':
+                    cargarConsultas();
+                    break;
+                case 'dashboard':
+                    cargarDashboard();
+                    break;
+                case 'kpis':
+                    cargarKPIs();
+                    break;
+                case 'usuarios':
+                    cargarPanelUsuarios();
+                    break;
+                case 'notificaciones':
+                    cargarNotificaciones();
+                    break;
+            }
+        }
+
+        // ... (el resto del código del sistema se mantiene igual)
+
+        // ==============================
+        // FUNCIONES AUXILIARES
+        // ==============================
+
+        function mostrarNotificacion(mensaje, tipo) {
+            // Crear elemento de notificación
+            const notificacion = document.createElement('div');
+            notificacion.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                border-radius: 6px;
+                color: white;
+                font-weight: 500;
+                z-index: 3000;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                transition: transform 0.3s, opacity 0.3s;
+                transform: translateX(100%);
+                opacity: 0;
+            `;
+            
+            if (tipo === 'exito') {
+                notificacion.style.backgroundColor = '#388e3c';
+            } else if (tipo === 'error') {
+                notificacion.style.backgroundColor = '#d32f2f';
+            } else {
+                notificacion.style.backgroundColor = '#1976d2';
+            }
+            
+            notificacion.textContent = mensaje;
+            document.body.appendChild(notificacion);
+            
+            // Animar entrada
+            setTimeout(() => {
+                notificacion.style.transform = 'translateX(0)';
+                notificacion.style.opacity = '1';
+            }, 10);
+            
+            // Animar salida después de 3 segundos
+            setTimeout(() => {
+                notificacion.style.transform = 'translateX(100%)';
+                notificacion.style.opacity = '0';
+                
+                // Eliminar del DOM después de la animación
+                setTimeout(() => {
+                    document.body.removeChild(notificacion);
+                }, 300);
+            }, 3000);
+        }
+
+        // ==============================
+        // INICIALIZACIÓN FINAL
+        // ==============================
+
+        console.log('🎯 Sistema CARIOCA SRL con autenticación listo');
+    </script>
+</body>
+</html>

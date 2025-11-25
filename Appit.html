@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARIOCA SRL - Sistema de Tickets IT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilos anteriores se mantienen igual */
+        :root {
+            --color-principal: #d32f2f;
+            --color-secundario: #b71c1c;
+            --color-terciario: #388e3c;
+            --color-critico: #d32f2f;
+            --color-alto: #ff9800;
+            --color-medio: #ffc107;
+            --color-bajo: #757575;
+            --color-fondo: #f5f5f5;
+            --color-texto: #212121;
+            --color-tarjeta: #ffffff;
+            --sombra-tarjeta: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --color-encargado: #2196f3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-top: 180px;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, var(--color-principal), var(--color-secundario));
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+        }
+
+        .logo-container {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .logo-carioca {
+            width: 80px;
+            height: 80px;
+            background-color: var(--color-principal);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 3px solid white;
+        }
+
+        .logo-carioca span {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .empresa-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header h1 {
+            color: white;
+            font-size: 2rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            background-color: var(--color-tarjeta);
+            border-radius: 12px;
+            box-shadow: var(--sombra-tarjeta);
+            width: 100%;
+            max-width: 1400px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-top: 1rem;
+            border: 1px solid #e0e0e0;
+        }
+
+        #panel-control {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        #panel-control button {
+            background-color: var(--color-secundario);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #panel-control button.active {
+            background-color: var(--color-principal);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        #panel-control button:hover {
+            background-color: var(--color-principal);
+            transform: translateY(-2px);
+        }
+
+        #secciones-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .seccion-contenido {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background-color: var(--color-fondo);
+            border: 1px solid #e0e0e0;
+        }
+
+        .seccion-contenido:not(.active) {
+            display: none;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--color-principal);
+            border-bottom: 2px solid var(--color-principal);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Estilos para el módulo de KPIs */
+        .kpi-filtros {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .kpi-filtros select, .kpi-filtros input {
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #bdbdbd;
+            font-size: 1rem;
+        }
+
+        .kpi-filtros button {
+            background-color: var(--color-principal);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .kpi-resumen {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-tarjeta {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border-top: 4px solid var(--color-encargado);
+        }
+
+        .kpi-tarjeta h3 {
+            font-size: 0.9rem;
+            color: #757575;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-valor {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-principal);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-tendencia {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .tendencia-positiva {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .tendencia-negativa {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .tendencia-neutral {
+            background-color: #f5f5f5;
+            color: #757575;
+        }
+
+        .kpi-detalle {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .kpi-grafico {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-grafico h3 {
+            margin-bottom: 1rem;
+            color: var(--color-secundario);
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 0.5rem;
+        }
+
+        .kpi-grafico canvas {
+            width: 100%;
+            height: 250px;
+        }
+
+        .kpi-tabla-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 2rem;
+        }
+
+        .kpi-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-tabla th, .kpi-tabla td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .kpi-tabla th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+            color: var(--color-secundario);
+        }
+
+        .kpi-tabla tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .calificacion {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .calificacion-excelente {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .calificacion-buena {
+            background-color: #f1f8e9;
+            color: #558b2f;
+        }
+
+        .calificacion-regular {
+            background-color: #fffde7;
+            color: #f9a825;
+        }
+
+        .calificacion-deficiente {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        /* Estilos para el modal de detalles del técnico */
+        .modal-detalles-tecnico {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-contenido-tecnico {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header-tecnico {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+
+        .modal-titulo-tecnico {
+            font-size: 1.5rem;
+            color: var(--color-principal);
+            margin: 0;
+        }
+
+        .modal-cerrar-tecnico {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #757575;
+        }
+
+        .modal-cerrar-tecnico:hover {
+            color: var(--color-principal);
+        }
+
+        .tecnico-info {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tecnico-avatar {
+            width: 80px;
+            height: 80px;
+            background-color: var(--color-encargado);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .tecnico-datos {
+            flex: 1;
+        }
+
+        .tecnico-datos h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.5rem;
+        }
+
+        .tecnico-datos p {
+            margin: 0 0 0.5rem 0;
+            color: #757575;
+        }
+
+        .tecnico-metricas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tecnico-metrica {
+            text-align: center;
+            padding: 1rem;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .tecnico-metrica-valor {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .tecnico-metrica-label {
+            font-size: 0.8rem;
+            color: #757575;
+        }
+
+        /* Estilos para el resto del sistema (se mantienen igual) */
+        /* ... (los estilos anteriores se mantienen) ... */
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 160px;
+            }
+            
+            header {
+                padding: 0.8rem;
+            }
+            
+            .logo-carioca {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .logo-carioca span {
+                font-size: 2rem;
+            }
+            
+            header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .kpi-filtros {
+                flex-direction: column;
+            }
+            
+            .tecnico-info {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo-carioca">
+                <span>C</span>
+            </div>
+            <div class="empresa-info">
+                <h1>CARIOCA SRL</h1>
+                <p>Departamento de Tecnología IT - Sistema de Tickets</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="panel-control">
+            <button id="btn-registro" class="active">
+                <span>📝</span> Nuevo Ticket
+            </button>
+            <button id="btn-espera">
+                <span>⏳</span> Pendientes
+            </button>
+            <button id="btn-resueltos">
+                <span>✅</span> Resueltos
+            </button>
+            <button id="btn-encargado">
+                <span>👨‍💼</span> Panel Encargado
+            </button>
+            <button id="btn-consultas">
+                <span>📊</span> Consultas
+            </button>
+            <button id="btn-dashboard">
+                <span>📈</span> Dashboard
+            </button>
+            <button id="btn-kpis">
+                <span>📋</span> KPIs Técnicos
+            </button>
+            <button id="btn-notificaciones">
+                <span>📧</span> Notificaciones
+            </button>
+        </div>
+
+        <div id="secciones-container">
+            <!-- Secciones anteriores se mantienen igual -->
+            <!-- ... -->
+
+            <!-- Nueva Sección de KPIs de Técnicos -->
+            <section id="kpis" class="seccion-contenido">
+                <h2><span>📋</span>Indicadores de Desempeño - Técnicos</h2>
+                
+                <div class="kpi-filtros">
+                    <select id="filtro-tecnico-kpi">
+                        <option value="">Todos los técnicos</option>
+                        <option value="Gilbert Valenzuela">Gilbert Valenzuela</option>
+                        <option value="Jaaziel Castro">Jaaziel Castro</option>
+                    </select>
+                    <select id="filtro-periodo-kpi">
+                        <option value="7">Última semana</option>
+                        <option value="30" selected>Último mes</option>
+                        <option value="90">Último trimestre</option>
+                        <option value="180">Últimos 6 meses</option>
+                        <option value="365">Último año</option>
+                    </select>
+                    <select id="filtro-sucursal-kpi">
+                        <option value="">Todas las sucursales</option>
+                        <option value="O1001">O1001 - Sucursal Central</option>
+                        <option value="O1003">O1003 - Sucursal Norte</option>
+                        <option value="O1012">O1012 - Sucursal Sur</option>
+                        <option value="O1014">O1014 - Sucursal Este</option>
+                    </select>
+                    <button id="btn-aplicar-filtros-kpi">Aplicar Filtros</button>
+                    <button id="btn-exportar-kpis">Exportar Reporte</button>
+                </div>
+
+                <div class="kpi-resumen" id="kpi-resumen">
+                    <!-- Resumen de KPIs se cargará dinámicamente -->
+                </div>
+
+                <div class="kpi-detalle">
+                    <div class="kpi-grafico">
+                        <h3>Tickets por Técnico</h3>
+                        <canvas id="chart-tickets-tecnico"></canvas>
+                    </div>
+                    <div class="kpi-grafico">
+                        <h3>Tiempo Promedio de Resolución</h3>
+                        <canvas id="chart-tiempo-resolucion"></canvas>
+                    </div>
+                    <div class="kpi-grafico">
+                        <h3>Efectividad por Prioridad</h3>
+                        <canvas id="chart-efectividad-prioridad"></canvas>
+                    </div>
+                    <div class="kpi-grafico">
+                        <h3>Satisfacción del Usuario</h3>
+                        <canvas id="chart-satisfaccion"></canvas>
+                    </div>
+                </div>
+
+                <div class="kpi-tabla-container">
+                    <table class="kpi-tabla">
+                        <thead>
+                            <tr>
+                                <th>Técnico</th>
+                                <th>Tickets Asignados</th>
+                                <th>Tickets Resueltos</th>
+                                <th>Tasa de Resolución</th>
+                                <th>Tiempo Promedio</th>
+                                <th>Tiempo Críticos</th>
+                                <th>Efectividad</th>
+                                <th>Satisfacción</th>
+                                <th>Calificación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-kpis">
+                            <!-- Datos de KPIs se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Las demás secciones se mantienen igual -->
+            <!-- ... -->
+        </div>
+    </main>
+
+    <!-- Modal para detalles del técnico -->
+    <div id="modal-detalles-tecnico" class="modal-detalles-tecnico">
+        <div class="modal-contenido-tecnico">
+            <div class="modal-header-tecnico">
+                <h3 class="modal-titulo-tecnico">Detalles del Desempeño - <span id="nombre-tecnico-modal"></span></h3>
+                <button class="modal-cerrar-tecnico">&times;</button>
+            </div>
+            <div id="modal-detalles-tecnico-contenido">
+                <!-- Contenido del modal se cargará dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==============================
+        // SISTEMA PRINCIPAL DE TICKETS
+        // ==============================
+
+        // Base de datos de tickets (se mantiene igual)
+        let tickets = [
+            // ... (los tickets anteriores se mantienen)
+        ];
+
+        // Base de datos extendida con más tickets para pruebas de KPIs
+        tickets = tickets.concat([
+            {
+                id: "TICKET-004",
+                titulo: "Problema con impresora láser",
+                usuario: "Ana Martínez",
+                sucursal: "O1001",
+                tecnico: "Gilbert Valenzuela",
+                prioridad: "medio",
+                estado: "resuelto",
+                fechaReporte: "2023-10-10T08:30:00",
+                ultimaActualizacion: "2023-10-10T11:45:00",
+                descripcion: "La impresora láser del área de contabilidad no imprime correctamente.",
+                tiempoResolucion: 3.25, // horas
+                satisfaccion: 4,
+                seguimientos: [
+                    {
+                        fecha: "2023-10-10T09:00:00",
+                        usuario: "Renato Ramírez",
+                        comentario: "Asignado a Gilbert para revisión",
+                        accion: "asignacion"
+                    }
+                ]
+            },
+            {
+                id: "TICKET-005",
+                titulo: "Error en conexión de red",
+                usuario: "Roberto Sánchez",
+                sucursal: "O1012",
+                tecnico: "Jaaziel Castro",
+                prioridad: "alto",
+                estado: "resuelto",
+                fechaReporte: "2023-10-12T14:20:00",
+                ultimaActualizacion: "2023-10-13T10:15:00",
+                descripcion: "Los equipos del área de ventas no pueden conectarse a la red interna.",
+                tiempoResolucion: 19.92, // horas
+                satisfaccion: 3,
+                seguimientos: []
+            },
+            {
+                id: "TICKET-006",
+                titulo: "Software contable desactualizado",
+                usuario: "Laura Hernández",
+                sucursal: "O1003",
+                tecnico: "Gilbert Valenzuela",
+                prioridad: "bajo",
+                estado: "resuelto",
+                fechaReporte: "2023-10-05T09:00:00",
+                ultimaActualizacion: "2023-10-05T10:30:00",
+                descripcion: "Actualización requerida para el software contable.",
+                tiempoResolucion: 1.5, // horas
+                satisfaccion: 5,
+                seguimientos: []
+            },
+            {
+                id: "TICKET-007",
+                titulo: "Fallo en servidor de correo",
+                usuario: "Miguel Torres",
+                sucursal: "O1001",
+                tecnico: "Jaaziel Castro",
+                prioridad: "critico",
+                estado: "resuelto",
+                fechaReporte: "2023-10-08T07:15:00",
+                ultimaActualizacion: "2023-10-08T12:45:00",
+                descripcion: "El servidor de correo electrónico no está respondiendo.",
+                tiempoResolucion: 5.5, // horas
+                satisfaccion: 4,
+                seguimientos: []
+            }
+        ]);
+
+        // Notificaciones del sistema (se mantiene igual)
+        let notificaciones = [
+            // ... (las notificaciones anteriores se mantienen)
+        ];
+
+        // ==============================
+        // MÓDULO DE KPIs PARA TÉCNICOS
+        // ==============================
+
+        // Configuración de KPIs
+        const configKPIs = {
+            tiempoObjetivo: {
+                critico: 4, // horas
+                alto: 8,
+                medio: 24,
+                bajo: 48
+            },
+            satisfaccionObjetivo: 4.0, // escala 1-5
+            tasaResolucionObjetivo: 0.85 // 85%
+        };
+
+        // Función para calcular KPIs de técnicos
+        function calcularKPIs(filtros = {}) {
+            const { tecnico, periodo, sucursal } = filtros;
+            const fechaLimite = new Date();
+            fechaLimite.setDate(fechaLimite.getDate() - (periodo || 30));
+            
+            // Filtrar tickets según los criterios
+            let ticketsFiltrados = tickets.filter(ticket => {
+                // Filtro por técnico
+                if (tecnico && ticket.tecnico !== tecnico) return false;
+                
+                // Filtro por período
+                if (periodo && new Date(ticket.fechaReporte) < fechaLimite) return false;
+                
+                // Filtro por sucursal
+                if (sucursal && ticket.sucursal !== sucursal) return false;
+                
+                return true;
+            });
+            
+            // Agrupar por técnico
+            const tecnicos = {};
+            
+            ticketsFiltrados.forEach(ticket => {
+                if (ticket.tecnico === "Por asignar") return;
+                
+                if (!tecnicos[ticket.tecnico]) {
+                    tecnicos[ticket.tecnico] = {
+                        nombre: ticket.tecnico,
+                        ticketsAsignados: 0,
+                        ticketsResueltos: 0,
+                        ticketsPendientes: 0,
+                        ticketsEnProceso: 0,
+                        tiempoTotalResolucion: 0,
+                        tiempoTotalCriticos: 0,
+                        ticketsCriticos: 0,
+                        sumaSatisfaccion: 0,
+                        ticketsConSatisfaccion: 0,
+                        ticketsPorPrioridad: {
+                            critico: 0,
+                            alto: 0,
+                            medio: 0,
+                            bajo: 0
+                        },
+                        ticketsResueltosPorPrioridad: {
+                            critico: 0,
+                            alto: 0,
+                            medio: 0,
+                            bajo: 0
+                        }
+                    };
+                }
+                
+                const datosTecnico = tecnicos[ticket.tecnico];
+                datosTecnico.ticketsAsignados++;
+                datosTecnico.ticketsPorPrioridad[ticket.prioridad]++;
+                
+                if (ticket.estado === 'resuelto') {
+                    datosTecnico.ticketsResueltos++;
+                    datosTecnico.ticketsResueltosPorPrioridad[ticket.prioridad]++;
+                    
+                    // Calcular tiempo de resolución si está disponible
+                    if (ticket.tiempoResolucion) {
+                        datosTecnico.tiempoTotalResolucion += ticket.tiempoResolucion;
+                        
+                        // Tiempo para tickets críticos
+                        if (ticket.prioridad === 'critico') {
+                            datosTecnico.tiempoTotalCriticos += ticket.tiempoResolucion;
+                            datosTecnico.ticketsCriticos++;
+                        }
+                    }
+                    
+                    // Satisfacción del usuario
+                    if (ticket.satisfaccion) {
+                        datosTecnico.sumaSatisfaccion += ticket.satisfaccion;
+                        datosTecnico.ticketsConSatisfaccion++;
+                    }
+                } else if (ticket.estado === 'pendiente') {
+                    datosTecnico.ticketsPendientes++;
+                } else if (ticket.estado === 'en_proceso') {
+                    datosTecnico.ticketsEnProceso++;
+                }
+            });
+            
+            // Calcular métricas derivadas
+            Object.keys(tecnicos).forEach(nombreTecnico => {
+                const datos = tecnicos[nombreTecnico];
+                
+                // Tasa de resolución
+                datos.tasaResolucion = datos.ticketsAsignados > 0 
+                    ? (datos.ticketsResueltos / datos.ticketsAsignados) 
+                    : 0;
+                
+                // Tiempo promedio de resolución
+                datos.tiempoPromedio = datos.ticketsResueltos > 0 
+                    ? (datos.tiempoTotalResolucion / datos.ticketsResueltos) 
+                    : 0;
+                
+                // Tiempo promedio para tickets críticos
+                datos.tiempoPromedioCriticos = datos.ticketsCriticos > 0 
+                    ? (datos.tiempoTotalCriticos / datos.ticketsCriticos) 
+                    : 0;
+                
+                // Satisfacción promedio
+                datos.satisfaccionPromedio = datos.ticketsConSatisfaccion > 0 
+                    ? (datos.sumaSatisfaccion / datos.ticketsConSatisfaccion) 
+                    : 0;
+                
+                // Efectividad general
+                datos.efectividad = calcularEfectividad(datos);
+                
+                // Calificación general
+                datos.calificacion = calcularCalificacion(datos);
+            });
+            
+            return tecnicos;
+        }
+
+        function calcularEfectividad(datosTecnico) {
+            let puntuacion = 0;
+            let totalPuntos = 0;
+            
+            // Tasa de resolución (peso 40%)
+            if (datosTecnico.ticketsAsignados > 0) {
+                const tasaResolucion = datosTecnico.tasaResolucion;
+                const objetivo = configKPIs.tasaResolucionObjetivo;
+                const puntuacionTasa = tasaResolucion >= objetivo ? 1 : tasaResolucion / objetivo;
+                puntuacion += puntuacionTasa * 0.4;
+                totalPuntos += 0.4;
+            }
+            
+            // Tiempo promedio (peso 30%)
+            if (datosTecnico.ticketsResueltos > 0) {
+                const tiempoPromedio = datosTecnico.tiempoPromedio;
+                // Objetivo: menos de 12 horas en promedio
+                const objetivo = 12;
+                const puntuacionTiempo = tiempoPromedio <= objetivo ? 1 : objetivo / tiempoPromedio;
+                puntuacion += puntuacionTiempo * 0.3;
+                totalPuntos += 0.3;
+            }
+            
+            // Satisfacción (peso 30%)
+            if (datosTecnico.ticketsConSatisfaccion > 0) {
+                const satisfaccion = datosTecnico.satisfaccionPromedio;
+                const objetivo = configKPIs.satisfaccionObjetivo;
+                const puntuacionSatisfaccion = satisfaccion >= objetivo ? 1 : satisfaccion / objetivo;
+                puntuacion += puntuacionSatisfaccion * 0.3;
+                totalPuntos += 0.3;
+            }
+            
+            return totalPuntos > 0 ? puntuacion / totalPuntos : 0;
+        }
+
+        function calcularCalificacion(datosTecnico) {
+            const efectividad = datosTecnico.efectividad;
+            
+            if (efectividad >= 0.9) return { texto: "Excelente", clase: "calificacion-excelente" };
+            if (efectividad >= 0.8) return { texto: "Buena", clase: "calificacion-buena" };
+            if (efectividad >= 0.7) return { texto: "Regular", clase: "calificacion-regular" };
+            return { texto: "Deficiente", clase: "calificacion-deficiente" };
+        }
+
+        // Función para cargar la sección de KPIs
+        function cargarKPIs() {
+            const filtros = {
+                tecnico: document.getElementById('filtro-tecnico-kpi').value,
+                periodo: parseInt(document.getElementById('filtro-periodo-kpi').value),
+                sucursal: document.getElementById('filtro-sucursal-kpi').value
+            };
+            
+            const kpis = calcularKPIs(filtros);
+            
+            // Actualizar resumen
+            actualizarResumenKPIs(kpis);
+            
+            // Actualizar tablas
+            actualizarTablaKPIs(kpis);
+            
+            // Actualizar gráficos
+            actualizarGraficosKPIs(kpis);
+        }
+
+        function actualizarResumenKPIs(kpis) {
+            const contenedor = document.getElementById('kpi-resumen');
+            const tecnicos = Object.keys(kpis);
+            
+            if (tecnicos.length === 0) {
+                contenedor.innerHTML = '<div class="mensaje-vacio">No hay datos para mostrar con los filtros aplicados</div>';
+                return;
+            }
+            
+            // Calcular promedios generales
+            let totalTickets = 0;
+            let totalResueltos = 0;
+            let sumaTiempo = 0;
+            let sumaEfectividad = 0;
+            let sumaSatisfaccion = 0;
+            let tecnicosConDatos = 0;
+            
+            tecnicos.forEach(nombre => {
+                const datos = kpis[nombre];
+                totalTickets += datos.ticketsAsignados;
+                totalResueltos += datos.ticketsResueltos;
+                sumaTiempo += datos.tiempoPromedio;
+                sumaEfectividad += datos.efectividad;
+                sumaSatisfaccion += datos.satisfaccionPromedio;
+                tecnicosConDatos++;
+            });
+            
+            const promedioTiempo = tecnicosConDatos > 0 ? sumaTiempo / tecnicosConDatos : 0;
+            const promedioEfectividad = tecnicosConDatos > 0 ? sumaEfectividad / tecnicosConDatos : 0;
+            const promedioSatisfaccion = tecnicosConDatos > 0 ? sumaSatisfaccion / tecnicosConDatos : 0;
+            const tasaResolucionGeneral = totalTickets > 0 ? totalResueltos / totalTickets : 0;
+            
+            contenedor.innerHTML = `
+                <div class="kpi-tarjeta">
+                    <h3>Tickets Totales</h3>
+                    <div class="kpi-valor">${totalTickets}</div>
+                    <div class="kpi-tendencia tendencia-positiva">+${totalResueltos} resueltos</div>
+                </div>
+                <div class="kpi-tarjeta">
+                    <h3>Tasa de Resolución</h3>
+                    <div class="kpi-valor">${(tasaResolucionGeneral * 100).toFixed(1)}%</div>
+                    <div class="kpi-tendencia ${tasaResolucionGeneral >= configKPIs.tasaResolucionObjetivo ? 'tendencia-positiva' : 'tendencia-negativa'}">
+                        Objetivo: ${(configKPIs.tasaResolucionObjetivo * 100).toFixed(0)}%
+                    </div>
+                </div>
+                <div class="kpi-tarjeta">
+                    <h3>Tiempo Promedio</h3>
+                    <div class="kpi-valor">${promedioTiempo.toFixed(1)}h</div>
+                    <div class="kpi-tendencia ${promedioTiempo <= 12 ? 'tendencia-positiva' : 'tendencia-negativa'}">
+                        Objetivo: ≤12h
+                    </div>
+                </div>
+                <div class="kpi-tarjeta">
+                    <h3>Efectividad</h3>
+                    <div class="kpi-valor">${(promedioEfectividad * 100).toFixed(1)}%</div>
+                    <div class="kpi-tendencia ${promedioEfectividad >= 0.8 ? 'tendencia-positiva' : 'tendencia-negativa'}">
+                        ${promedioEfectividad >= 0.8 ? 'Meta alcanzada' : 'Por mejorar'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function actualizarTablaKPIs(kpis) {
+            const tbody = document.getElementById('tabla-kpis');
+            const tecnicos = Object.keys(kpis);
+            
+            tbody.innerHTML = '';
+            
+            if (tecnicos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="mensaje-vacio">No hay datos para mostrar con los filtros aplicados</td></tr>';
+                return;
+            }
+            
+            tecnicos.forEach(nombre => {
+                const datos = kpis[nombre];
+                const fila = document.createElement('tr');
+                
+                fila.innerHTML = `
+                    <td>${datos.nombre}</td>
+                    <td>${datos.ticketsAsignados}</td>
+                    <td>${datos.ticketsResueltos}</td>
+                    <td>${(datos.tasaResolucion * 100).toFixed(1)}%</td>
+                    <td>${datos.tiempoPromedio.toFixed(1)}h</td>
+                    <td>${datos.ticketsCriticos > 0 ? datos.tiempoPromedioCriticos.toFixed(1) + 'h' : 'N/A'}</td>
+                    <td>${(datos.efectividad * 100).toFixed(1)}%</td>
+                    <td>${datos.ticketsConSatisfaccion > 0 ? datos.satisfaccionPromedio.toFixed(1) + '/5' : 'N/A'}</td>
+                    <td><span class="calificacion ${datos.calificacion.clase}">${datos.calificacion.texto}</span></td>
+                    <td>
+                        <button class="accion-btn btn-seguimiento" onclick="verDetallesTecnico('${datos.nombre}')">Detalles</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(fila);
+            });
+        }
+
+        function actualizarGraficosKPIs(kpis) {
+            const tecnicos = Object.keys(kpis);
+            const nombres = tecnicos.map(nombre => {
+                // Acortar nombres largos para el gráfico
+                return nombre.length > 15 ? nombre.substring(0, 12) + '...' : nombre;
+            });
+            
+            // Gráfico de tickets por técnico
+            const ctxTickets = document.getElementById('chart-tickets-tecnico').getContext('2d');
+            new Chart(ctxTickets, {
+                type: 'bar',
+                data: {
+                    labels: nombres,
+                    datasets: [
+                        {
+                            label: 'Asignados',
+                            data: tecnicos.map(nombre => kpis[nombre].ticketsAsignados),
+                            backgroundColor: 'rgba(33, 150, 243, 0.7)'
+                        },
+                        {
+                            label: 'Resueltos',
+                            data: tecnicos.map(nombre => kpis[nombre].ticketsResueltos),
+                            backgroundColor: 'rgba(76, 175, 80, 0.7)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de tiempo de resolución
+            const ctxTiempo = document.getElementById('chart-tiempo-resolucion').getContext('2d');
+            new Chart(ctxTiempo, {
+                type: 'bar',
+                data: {
+                    labels: nombres,
+                    datasets: [{
+                        label: 'Tiempo Promedio (horas)',
+                        data: tecnicos.map(nombre => kpis[nombre].tiempoPromedio),
+                        backgroundColor: tecnicos.map(nombre => {
+                            const tiempo = kpis[nombre].tiempoPromedio;
+                            return tiempo <= 12 ? 'rgba(76, 175, 80, 0.7)' : 
+                                   tiempo <= 24 ? 'rgba(255, 193, 7, 0.7)' : 
+                                   'rgba(211, 47, 47, 0.7)';
+                        })
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de efectividad por prioridad
+            const ctxEfectividad = document.getElementById('chart-efectividad-prioridad').getContext('2d');
+            
+            // Calcular efectividad por prioridad para cada técnico
+            const prioridades = ['critico', 'alto', 'medio', 'bajo'];
+            const datasets = prioridades.map((prioridad, index) => {
+                const colores = ['rgba(211, 47, 47, 0.7)', 'rgba(255, 152, 0, 0.7)', 'rgba(255, 193, 7, 0.7)', 'rgba(117, 117, 117, 0.7)'];
+                
+                return {
+                    label: prioridad.charAt(0).toUpperCase() + prioridad.slice(1),
+                    data: tecnicos.map(nombre => {
+                        const total = kpis[nombre].ticketsPorPrioridad[prioridad];
+                        const resueltos = kpis[nombre].ticketsResueltosPorPrioridad[prioridad];
+                        return total > 0 ? (resueltos / total) * 100 : 0;
+                    }),
+                    backgroundColor: colores[index]
+                };
+            });
+            
+            new Chart(ctxEfectividad, {
+                type: 'bar',
+                data: {
+                    labels: nombres,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de satisfacción
+            const ctxSatisfaccion = document.getElementById('chart-satisfaccion').getContext('2d');
+            new Chart(ctxSatisfaccion, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Excelente (5)', 'Bueno (4)', 'Regular (3)', 'Deficiente (2)', 'Malo (1)'],
+                    datasets: [{
+                        data: [5, 8, 3, 1, 0], // Datos de ejemplo
+                        backgroundColor: [
+                            'rgba(76, 175, 80, 0.7)',
+                            'rgba(139, 195, 74, 0.7)',
+                            'rgba(255, 193, 7, 0.7)',
+                            'rgba(255, 152, 0, 0.7)',
+                            'rgba(211, 47, 47, 0.7)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Función para ver detalles del técnico
+        function verDetallesTecnico(nombreTecnico) {
+            const filtros = {
+                tecnico: nombreTecnico,
+                periodo: parseInt(document.getElementById('filtro-periodo-kpi').value),
+                sucursal: document.getElementById('filtro-sucursal-kpi').value
+            };
+            
+            const kpis = calcularKPIs(filtros);
+            const datosTecnico = kpis[nombreTecnico];
+            
+            if (!datosTecnico) return;
+            
+            const modal = document.getElementById('modal-detalles-tecnico');
+            const contenido = document.getElementById('modal-detalles-tecnico-contenido');
+            const nombreModal = document.getElementById('nombre-tecnico-modal');
+            
+            nombreModal.textContent = nombreTecnico;
+            
+            // Obtener tickets recientes del técnico
+            const ticketsTecnico = tickets
+                .filter(t => t.tecnico === nombreTecnico)
+                .sort((a, b) => new Date(b.fechaReporte) - new Date(a.fechaReporte))
+                .slice(0, 10);
+            
+            let ticketsHTML = '';
+            if (ticketsTecnico.length > 0) {
+                ticketsHTML = `
+                    <h4>Tickets Recientes</h4>
+                    <div class="seguimiento-tabla-container">
+                        <table class="seguimiento-tabla">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Prioridad</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                    <th>Tiempo</th>
+                                    <th>Satisfacción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${ticketsTecnico.map(ticket => `
+                                    <tr>
+                                        <td>${ticket.id}</td>
+                                        <td>${ticket.titulo}</td>
+                                        <td>${ticket.prioridad}</td>
+                                        <td>${ticket.estado}</td>
+                                        <td>${new Date(ticket.fechaReporte).toLocaleDateString()}</td>
+                                        <td>${ticket.tiempoResolucion ? ticket.tiempoResolucion.toFixed(1) + 'h' : 'N/A'}</td>
+                                        <td>${ticket.satisfaccion || 'N/A'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                ticketsHTML = '<p>No hay tickets recientes para mostrar.</p>';
+            }
+            
+            contenido.innerHTML = `
+                <div class="tecnico-info">
+                    <div class="tecnico-avatar">${nombreTecnico.charAt(0)}</div>
+                    <div class="tecnico-datos">
+                        <h3>${nombreTecnico}</h3>
+                        <p>📧 ${nombreTecnico.toLowerCase().replace(' ', '.')}@carioca.com.do</p>
+                        <p>Período evaluado: Últimos ${filtros.periodo} días</p>
+                        
+                        <div class="tecnico-metricas">
+                            <div class="tecnico-metrica">
+                                <div class="tecnico-metrica-valor">${datosTecnico.ticketsAsignados}</div>
+                                <div class="tecnico-metrica-label">Tickets Asignados</div>
+                            </div>
+                            <div class="tecnico-metrica">
+                                <div class="tecnico-metrica-valor">${(datosTecnico.tasaResolucion * 100).toFixed(1)}%</div>
+                                <div class="tecnico-metrica-label">Tasa de Resolución</div>
+                            </div>
+                            <div class="tecnico-metrica">
+                                <div class="tecnico-metrica-valor">${datosTecnico.tiempoPromedio.toFixed(1)}h</div>
+                                <div class="tecnico-metrica-label">Tiempo Promedio</div>
+                            </div>
+                            <div class="tecnico-metrica">
+                                <div class="tecnico-metrica-valor">${(datosTecnico.efectividad * 100).toFixed(1)}%</div>
+                                <div class="tecnico-metrica-label">Efectividad</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="kpi-detalle">
+                    <div class="kpi-grafico">
+                        <h3>Distribución por Prioridad</h3>
+                        <canvas id="chart-detalle-prioridad"></canvas>
+                    </div>
+                    <div class="kpi-grafico">
+                        <h3>Efectividad por Tipo</h3>
+                        <canvas id="chart-detalle-efectividad"></canvas>
+                    </div>
+                </div>
+                
+                ${ticketsHTML}
+            `;
+            
+            // Gráficos específicos del técnico
+            setTimeout(() => {
+                // Gráfico de distribución por prioridad
+                const ctxPrioridad = document.getElementById('chart-detalle-prioridad').getContext('2d');
+                new Chart(ctxPrioridad, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Crítico', 'Alto', 'Medio', 'Bajo'],
+                        datasets: [{
+                            data: [
+                                datosTecnico.ticketsPorPrioridad.critico,
+                                datosTecnico.ticketsPorPrioridad.alto,
+                                datosTecnico.ticketsPorPrioridad.medio,
+                                datosTecnico.ticketsPorPrioridad.bajo
+                            ],
+                            backgroundColor: [
+                                'rgba(211, 47, 47, 0.7)',
+                                'rgba(255, 152, 0, 0.7)',
+                                'rgba(255, 193, 7, 0.7)',
+                                'rgba(117, 117, 117, 0.7)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+                
+                // Gráfico de efectividad por tipo
+                const ctxEfectividad = document.getElementById('chart-detalle-efectividad').getContext('2d');
+                new Chart(ctxEfectividad, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Tasa Resolución', 'Tiempo Respuesta', 'Satisfacción', 'Tickets Críticos', 'Cumplimiento SLA'],
+                        datasets: [{
+                            label: 'Desempeño Actual',
+                            data: [
+                                datosTecnico.tasaResolucion * 100,
+                                Math.max(0, 100 - (datosTecnico.tiempoPromedio * 5)), // Invertido: menos tiempo = mejor
+                                datosTecnico.satisfaccionPromedio * 20, // Convertir 1-5 a 0-100
+                                datosTecnico.ticketsCriticos > 0 ? 
+                                    Math.max(0, 100 - (datosTecnico.tiempoPromedioCriticos * 10)) : 50,
+                                datosTecnico.efectividad * 100
+                            ],
+                            backgroundColor: 'rgba(33, 150, 243, 0.2)',
+                            borderColor: 'rgba(33, 150, 243, 1)',
+                            pointBackgroundColor: 'rgba(33, 150, 243, 1)'
+                        }, {
+                            label: 'Objetivo',
+                            data: [85, 80, 80, 80, 80],
+                            backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                            borderColor: 'rgba(76, 175, 80, 1)',
+                            pointBackgroundColor: 'rgba(76, 175, 80, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }, 100);
+            
+            modal.style.display = 'flex';
+        }
+
+        // ==============================
+        // INICIALIZACIÓN DEL SISTEMA
+        // ==============================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Inicializando Sistema de Tickets CARIOCA SRL...');
+            
+            // Cargar datos guardados
+            cargarDatosGuardados();
+            
+            // Configurar navegación
+            configurarNavegacion();
+            
+            // Configurar eventos
+            configurarEventos();
+            
+            // Cargar datos iniciales
+            cargarDatosIniciales();
+            
+            console.log('✅ Sistema inicializado correctamente');
+        });
+
+        // Funciones auxiliares (se mantienen igual)
+        function cargarDatosGuardados() {
+            // ... (implementación anterior)
+        }
+
+        function guardarDatos() {
+            // ... (implementación anterior)
+        }
+
+        function configurarNavegacion() {
+            // ... (implementación anterior extendida con el botón de KPIs)
+            const botones = document.querySelectorAll('#panel-control button');
+            
+            botones.forEach(boton => {
+                boton.addEventListener('click', function() {
+                    // ... (implementación anterior)
+                    
+                    // Mostrar la sección correspondiente
+                    const idSeccion = this.id.replace('btn-', '');
+                    const seccionActiva = document.getElementById(idSeccion);
+                    
+                    if (seccionActiva) {
+                        seccionActiva.classList.add('active');
+                        
+                        // Cargar datos específicos de la sección
+                        cargarSeccion(idSeccion);
+                    }
+                });
+            });
+        }
+
+        function cargarSeccion(idSeccion) {
+            switch(idSeccion) {
+                case 'registro':
+                    // El formulario ya está listo
+                    break;
+                case 'espera':
+                    cargarTicketsPendientes();
+                    break;
+                case 'resueltos':
+                    cargarTicketsResueltos();
+                    break;
+                case 'encargado':
+                    cargarPanelEncargado();
+                    break;
+                case 'consultas':
+                    cargarConsultas();
+                    break;
+                case 'dashboard':
+                    cargarDashboard();
+                    break;
+                case 'kpis':
+                    cargarKPIs(); // Nueva función para cargar KPIs
+                    break;
+                case 'notificaciones':
+                    cargarNotificaciones();
+                    break;
+            }
+        }
+
+        function configurarEventos() {
+            // ... (eventos anteriores)
+            
+            // Eventos para el módulo de KPIs
+            document.getElementById('btn-aplicar-filtros-kpi').addEventListener('click', cargarKPIs);
+            document.getElementById('btn-exportar-kpis').addEventListener('click', exportarReporteKPIs);
+            
+            // Eventos para modales
+            document.querySelector('.modal-cerrar-tecnico').addEventListener('click', function() {
+                document.getElementById('modal-detalles-tecnico').style.display = 'none';
+            });
+            
+            document.getElementById('modal-detalles-tecnico').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+        }
+
+        function exportarReporteKPIs() {
+            const filtros = {
+                tecnico: document.getElementById('filtro-tecnico-kpi').value,
+                periodo: parseInt(document.getElementById('filtro-periodo-kpi').value),
+                sucursal: document.getElementById('filtro-sucursal-kpi').value
+            };
+            
+            const kpis = calcularKPIs(filtros);
+            
+            // Crear contenido CSV
+            let csv = 'Técnico,Tickets Asignados,Tickets Resueltos,Tasa Resolución (%),Tiempo Promedio (h),Efectividad (%),Satisfacción,Calificación\n';
+            
+            Object.keys(kpis).forEach(nombre => {
+                const datos = kpis[nombre];
+                csv += `"${datos.nombre}",${datos.ticketsAsignados},${datos.ticketsResueltos},${(datos.tasaResolucion * 100).toFixed(1)},${datos.tiempoPromedio.toFixed(1)},${(datos.efectividad * 100).toFixed(1)},${datos.satisfaccionPromedio.toFixed(1)},${datos.calificacion.texto}\n`;
+            });
+            
+            // Descargar archivo
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `reporte_kpis_tecnicos_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            mostrarNotificacion('📊 Reporte de KPIs exportado correctamente', 'exito');
+        }
+
+        // Las demás funciones del sistema se mantienen igual
+        // ... (implementaciones anteriores)
+    </script>
+</body>
+</html>

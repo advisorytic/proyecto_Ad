@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARIOCA SRL - Sistema de Gestión IT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --color-principal: #d32f2f;
+            --color-secundario: #b71c1c;
+            --color-terciario: #388e3c;
+            --color-critico: #d32f2f;
+            --color-alto: #ff9800;
+            --color-medio: #ffc107;
+            --color-bajo: #757575;
+            --color-fondo: #f5f5f5;
+            --color-texto: #212121;
+            --color-tarjeta: #ffffff;
+            --sombra-tarjeta: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --color-encargado: #2196f3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-top: 0;
+        }
+
+        /* Estilos para el login */
+        #login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+            background: linear-gradient(135deg, var(--color-principal), var(--color-secundario));
+        }
+
+        .login-form {
+            background-color: white;
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            background-color: var(--color-principal);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            border: 3px solid white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-logo span {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .login-form h1 {
+            color: var(--color-principal);
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .login-form p {
+            color: #757575;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #424242;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #bdbdbd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--color-principal);
+            outline: none;
+        }
+
+        .btn-login {
+            background-color: var(--color-principal);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 100%;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .btn-login:hover {
+            background-color: var(--color-secundario);
+        }
+
+        /* Estilos para el sistema principal (oculto inicialmente) */
+        #sistema-principal {
+            display: none;
+            width: 100%;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, var(--color-principal), var(--color-secundario));
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+        }
+
+        .logo-container {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .logo-carioca {
+            width: 80px;
+            height: 80px;
+            background-color: var(--color-principal);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 3px solid white;
+        }
+
+        .logo-carioca span {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .empresa-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header h1 {
+            color: white;
+            font-size: 2rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            position: absolute;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name {
+            font-weight: 500;
+        }
+
+        .btn-logout {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s;
+        }
+
+        .btn-logout:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            background-color: var(--color-tarjeta);
+            border-radius: 12px;
+            box-shadow: var(--sombra-tarjeta);
+            width: 100%;
+            max-width: 1400px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-top: 180px;
+            border: 1px solid #e0e0e0;
+        }
+
+        #panel-control {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        #panel-control button {
+            background-color: var(--color-secundario);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #panel-control button.active {
+            background-color: var(--color-principal);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        #panel-control button:hover {
+            background-color: var(--color-principal);
+            transform: translateY(-2px);
+        }
+
+        #panel-control button:disabled {
+            background-color: #bdbdbd;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #secciones-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .seccion-contenido {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background-color: var(--color-fondo);
+            border: 1px solid #e0e0e0;
+        }
+
+        .seccion-contenido:not(.active) {
+            display: none;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--color-principal);
+            border-bottom: 2px solid var(--color-principal);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Estilos para formularios */
+        .formulario-ticket, .formulario-equipo {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .form-botones {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+
+        .contador-equipos {
+            background-color: #e3f2fd;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: 500;
+            color: #1976d2;
+        }
+
+        .botones-accion {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-cancelar {
+            background-color: #757575;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-cancelar:hover {
+            background-color: #616161;
+        }
+
+        .btn-guardar {
+            background-color: var(--color-principal);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-guardar:hover {
+            background-color: var(--color-secundario);
+        }
+
+        /* Estilos para tablas */
+        .tabla-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        .tabla {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .tabla th, .tabla td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .tabla th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+            color: var(--color-secundario);
+        }
+
+        .tabla tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .accion-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-editar {
+            background-color: #2196f3;
+            color: white;
+        }
+
+        .btn-editar:hover {
+            background-color: #1976d2;
+        }
+
+        .btn-eliminar {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-eliminar:hover {
+            background-color: #d32f2f;
+        }
+
+        .btn-seguimiento {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .btn-seguimiento:hover {
+            background-color: #388e3c;
+        }
+
+        .btn-asignar {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .btn-asignar:hover {
+            background-color: #f57c00;
+        }
+
+        .btn-checklist {
+            background-color: #9c27b0;
+            color: white;
+        }
+
+        .btn-checklist:hover {
+            background-color: #7b1fa2;
+        }
+
+        /* Estilos para estados */
+        .estado-pendiente {
+            background-color: #fffde7;
+            color: #f9a825;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .estado-proceso {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .estado-resuelto {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .estado-pausa {
+            background-color: #fff3e0;
+            color: #ef6c00;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .estado-no-concluido {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .prioridad-critico {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .prioridad-alto {
+            background-color: #fff3e0;
+            color: #ef6c00;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .prioridad-medio {
+            background-color: #fffde7;
+            color: #f9a825;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .prioridad-bajo {
+            background-color: #f5f5f5;
+            color: #757575;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .estado-operativo {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .estado-mantenimiento {
+            background-color: #fffde7;
+            color: #f9a825;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .estado-inactivo {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Estilos para tarjetas de resumen */
+        .resumen-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .resumen-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border-top: 4px solid var(--color-encargado);
+        }
+
+        .resumen-card h3 {
+            font-size: 0.9rem;
+            color: #757575;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .resumen-valor {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-principal);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Estilos para filtros */
+        .filtros {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .filtros select, .filtros input {
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #bdbdbd;
+            font-size: 1rem;
+        }
+
+        .filtros button {
+            background-color: var(--color-principal);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Estilos para dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .dashboard-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .dashboard-card h3 {
+            margin-bottom: 1rem;
+            color: var(--color-secundario);
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 0.5rem;
+        }
+
+        .dashboard-card canvas {
+            width: 100%;
+            height: 250px;
+        }
+
+        /* Estilos para modales */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-contenido {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+
+        .modal-titulo {
+            font-size: 1.5rem;
+            color: var(--color-principal);
+            margin: 0;
+        }
+
+        .modal-cerrar {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #757575;
+        }
+
+        .modal-cerrar:hover {
+            color: var(--color-principal);
+        }
+
+        /* Estilos para checklist */
+        .checklist-container {
+            margin: 1.5rem 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            background-color: #fafafa;
+        }
+
+        .checklist-item.completado {
+            background-color: #e8f5e9;
+            border-color: #c8e6c9;
+        }
+
+        .checklist-descripcion {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .checklist-estado {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .estado-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .estado-btn.resuelto {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .estado-btn.resuelto:hover {
+            background-color: #388e3c;
+        }
+
+        .estado-btn.no-concluido {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .estado-btn.no-concluido:hover {
+            background-color: #d32f2f;
+        }
+
+        .estado-btn.pausa {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .estado-btn.pausa:hover {
+            background-color: #f57c00;
+        }
+
+        .estado-btn.activo {
+            transform: scale(1.05);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .checklist-resumen {
+            background-color: #e3f2fd;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .checklist-resumen h4 {
+            margin-bottom: 0.5rem;
+            color: #1976d2;
+        }
+
+        /* Estilos para mensajes del sistema */
+        .mensaje-sistema {
+            position: fixed;
+            top: 200px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 4000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .mensaje-sistema.mostrar {
+            transform: translateX(0);
+        }
+
+        .mensaje-exito {
+            background-color: #4caf50;
+        }
+
+        .mensaje-error {
+            background-color: #f44336;
+        }
+
+        .mensaje-info {
+            background-color: #2196f3;
+        }
+
+        .mensaje-advertencia {
+            background-color: #ff9800;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 0;
+            }
+            
+            header {
+                padding: 0.8rem;
+            }
+            
+            .logo-carioca {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .logo-carioca span {
+                font-size: 2rem;
+            }
+            
+            header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .container {
+                padding: 1rem;
+                margin-top: 160px;
+            }
+            
+            .filtros {
+                flex-direction: column;
+            }
+            
+            #panel-control {
+                gap: 0.5rem;
+            }
+            
+            #panel-control button {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .user-info {
+                position: static;
+                transform: none;
+                justify-content: center;
+                margin-top: 1rem;
+            }
+
+            .mensaje-sistema {
+                right: 10px;
+                left: 10px;
+                transform: translateY(-100px);
+            }
+
+            .mensaje-sistema.mostrar {
+                transform: translateY(0);
+            }
+
+            .form-botones {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .contador-equipos {
+                text-align: center;
+            }
+
+            .checklist-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+            }
+
+            .checklist-estado {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sistema de Login -->
+    <div id="login-container">
+        <div class="login-form">
+            <div class="login-logo">
+                <span>C</span>
+            </div>
+            <h1>CARIOCA SRL</h1>
+            <p>Sistema de Gestión IT</p>
+            <form id="form-login">
+                <div class="form-group">
+                    <label for="login-usuario">Usuario</label>
+                    <select id="login-usuario" required>
+                        <option value="">Seleccionar usuario</option>
+                        <option value="admin1">Administrador 1 (admin1)</option>
+                        <option value="admin2">Administrador 2 (admin2)</option>
+                        <option value="tecnico1">Técnico 1 (tecnico1)</option>
+                        <option value="tecnico2">Técnico 2 (tecnico2)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" required placeholder="Ingrese su contraseña">
+                </div>
+                <button type="submit" class="btn-login">Iniciar Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sistema Principal -->
+    <div id="sistema-principal">
+        <header>
+            <div class="logo-container">
+                <div class="logo-carioca">
+                    <span>C</span>
+                </div>
+                <div class="empresa-info">
+                    <h1>CARIOCA SRL</h1>
+                    <p>Departamento de Tecnología IT - Sistema de Gestión</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <span class="user-name" id="user-display-name">Usuario</span>
+                <button class="btn-logout" id="btn-logout">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <main class="container">
+            <div id="panel-control">
+                <button id="btn-registro" class="active">
+                    <span>📝</span> Nuevo Ticket
+                </button>
+                <button id="btn-espera">
+                    <span>⏳</span> Pendientes
+                </button>
+                <button id="btn-resueltos">
+                    <span>✅</span> Resueltos
+                </button>
+                <button id="btn-encargado">
+                    <span>👨‍💼</span> Panel Encargado
+                </button>
+                <button id="btn-dashboard">
+                    <span>📈</span> Dashboard
+                </button>
+                <button id="btn-inventario">
+                    <span>🖥️</span> Inventario
+                </button>
+                <button id="btn-notificaciones">
+                    <span>📧</span> Notificaciones
+                </button>
+            </div>
+
+            <div id="secciones-container">
+                <!-- Sección de Registro de Tickets -->
+                <section id="registro" class="seccion-contenido active">
+                    <h2><span>📝</span>Registro de Nuevo Ticket</h2>
+                    <form id="form-ticket" class="formulario-ticket">
+                        <div class="form-group">
+                            <label for="ticket-titulo">Título del Ticket</label>
+                            <input type="text" id="ticket-titulo" required placeholder="Ingrese el título del problema">
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-usuario">Usuario</label>
+                            <input type="text" id="ticket-usuario" required placeholder="Nombre del usuario que reporta">
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-sucursal">Sucursal</label>
+                            <select id="ticket-sucursal" required>
+                                <option value="">Seleccionar sucursal</option>
+                                <option value="O1001">O1001 - Sucursal Central</option>
+                                <option value="O1003">O1003 - Sucursal Norte</option>
+                                <option value="O1012">O1012 - Sucursal Sur</option>
+                                <option value="O1014">O1014 - Sucursal Este</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-prioridad">Prioridad</label>
+                            <select id="ticket-prioridad" required>
+                                <option value="">Seleccionar prioridad</option>
+                                <option value="critico">Crítico</option>
+                                <option value="alto">Alto</option>
+                                <option value="medio">Medio</option>
+                                <option value="bajo">Bajo</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-tecnico">Asignar a Técnico</label>
+                            <select id="ticket-tecnico">
+                                <option value="">Seleccionar técnico (opcional)</option>
+                                <option value="Gilbert Valenzuela">Gilbert Valenzuela</option>
+                                <option value="Jaaziel Castro">Jaaziel Castro</option>
+                                <option value="Por asignar">Por asignar</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-descripcion">Descripción del Problema</label>
+                            <textarea id="ticket-descripcion" rows="4" required placeholder="Describa detalladamente el problema..."></textarea>
+                        </div>
+                        <div class="form-botones">
+                            <button type="reset" class="btn-cancelar">Limpiar Formulario</button>
+                            <button type="submit" class="btn-guardar">Registrar Ticket</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Sección de Tickets Pendientes -->
+                <section id="espera" class="seccion-contenido">
+                    <h2><span>⏳</span>Tickets Pendientes</h2>
+                    <div class="filtros">
+                        <select id="filtro-prioridad-pendientes">
+                            <option value="">Todas las prioridades</option>
+                            <option value="critico">Crítico</option>
+                            <option value="alto">Alto</option>
+                            <option value="medio">Medio</option>
+                            <option value="bajo">Bajo</option>
+                        </select>
+                        <select id="filtro-sucursal-pendientes">
+                            <option value="">Todas las sucursales</option>
+                            <option value="O1001">O1001 - Central</option>
+                            <option value="O1003">O1003 - Norte</option>
+                            <option value="O1012">O1012 - Sur</option>
+                            <option value="O1014">O1014 - Este</option>
+                        </select>
+                        <select id="filtro-tecnico-pendientes">
+                            <option value="">Todos los técnicos</option>
+                            <option value="Gilbert Valenzuela">Gilbert Valenzuela</option>
+                            <option value="Jaaziel Castro">Jaaziel Castro</option>
+                            <option value="Por asignar">Por asignar</option>
+                        </select>
+                        <button id="btn-aplicar-filtros-pendientes">Aplicar Filtros</button>
+                        <button id="btn-exportar-pendientes">Exportar Lista</button>
+                    </div>
+                    <div class="tabla-container">
+                        <table class="tabla" id="tabla-pendientes">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Usuario</th>
+                                    <th>Sucursal</th>
+                                    <th>Prioridad</th>
+                                    <th>Técnico</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Los tickets pendientes se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Sección de Tickets Resueltos -->
+                <section id="resueltos" class="seccion-contenido">
+                    <h2><span>✅</span>Tickets Resueltos</h2>
+                    <div class="filtros">
+                        <select id="filtro-tecnico-resueltos">
+                            <option value="">Todos los técnicos</option>
+                            <option value="Gilbert Valenzuela">Gilbert Valenzuela</option>
+                            <option value="Jaaziel Castro">Jaaziel Castro</option>
+                        </select>
+                        <select id="filtro-periodo-resueltos">
+                            <option value="7">Última semana</option>
+                            <option value="30" selected>Último mes</option>
+                            <option value="90">Último trimestre</option>
+                        </select>
+                        <button id="btn-aplicar-filtros-resueltos">Aplicar Filtros</button>
+                        <button id="btn-exportar-resueltos">Exportar Reporte</button>
+                    </div>
+                    <div class="resumen-cards">
+                        <div class="resumen-card">
+                            <h3>Total Resueltos</h3>
+                            <div class="resumen-valor" id="total-resueltos">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>Tiempo Promedio</h3>
+                            <div class="resumen-valor" id="tiempo-promedio-resueltos">0h</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>Efectividad</h3>
+                            <div class="resumen-valor" id="efectividad-resueltos">0%</div>
+                        </div>
+                    </div>
+                    <div class="tabla-container">
+                        <table class="tabla" id="tabla-resueltos">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Usuario</th>
+                                    <th>Técnico</th>
+                                    <th>Prioridad</th>
+                                    <th>Fecha Resolución</th>
+                                    <th>Tiempo</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Los tickets resueltos se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Sección de Panel Encargado -->
+                <section id="encargado" class="seccion-contenido">
+                    <h2><span>👨‍💼</span>Panel del Encargado</h2>
+                    <div class="resumen-cards">
+                        <div class="resumen-card">
+                            <h3>Tickets Pendientes</h3>
+                            <div class="resumen-valor" id="total-pendientes">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>Tickets en Proceso</h3>
+                            <div class="resumen-valor" id="total-proceso">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>Tickets Críticos</h3>
+                            <div class="resumen-valor" id="total-criticos">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>Tiempo Promedio</h3>
+                            <div class="resumen-valor" id="tiempo-promedio">0h</div>
+                        </div>
+                    </div>
+                    <div class="filtros">
+                        <select id="filtro-tecnico-encargado">
+                            <option value="">Todos los técnicos</option>
+                            <option value="Gilbert Valenzuela">Gilbert Valenzuela</option>
+                            <option value="Jaaziel Castro">Jaaziel Castro</option>
+                        </select>
+                        <button id="btn-asignar-lote">Asignar Lote Automático</button>
+                        <button id="btn-generar-reporte">Generar Reporte Mensual</button>
+                        <button id="btn-limpiar-asignaciones">Limpiar Asignaciones</button>
+                    </div>
+                    <div class="tabla-container">
+                        <table class="tabla" id="tabla-encargado">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Usuario</th>
+                                    <th>Prioridad</th>
+                                    <th>Fecha</th>
+                                    <th>Técnico</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Los tickets para asignación se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Sección de Dashboard -->
+                <section id="dashboard" class="seccion-contenido">
+                    <h2><span>📈</span>Dashboard de Métricas</h2>
+                    <div class="resumen-cards">
+                        <div class="resumen-card">
+                            <h3>Total Tickets</h3>
+                            <div class="resumen-valor" id="dashboard-total">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>Resueltos</h3>
+                            <div class="resumen-valor" id="dashboard-resueltos">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>En Proceso</h3>
+                            <div class="resumen-valor" id="dashboard-proceso">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>Pendientes</h3>
+                            <div class="resumen-valor" id="dashboard-pendientes">0</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <h3>Tickets por Prioridad</h3>
+                            <canvas id="chart-prioridad"></canvas>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>Tickets por Estado</h3>
+                            <canvas id="chart-estado"></canvas>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>Tickets por Sucursal</h3>
+                            <canvas id="chart-sucursal"></canvas>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>Tiempos de Resolución</h3>
+                            <canvas id="chart-tiempos"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sección de Inventario de Equipos -->
+                <section id="inventario" class="seccion-contenido">
+                    <h2><span>🖥️</span>Inventario de Equipos</h2>
+                    <div class="filtros">
+                        <select id="filtro-utilidad">
+                            <option value="">Todas las utilidades</option>
+                            <option value="Operativo">Operativo</option>
+                            <option value="En Mantenimiento">En Mantenimiento</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                        <select id="filtro-oficina">
+                            <option value="">Todas las oficinas</option>
+                            <option value="O1001">O1001 - Central</option>
+                            <option value="O1003">O1003 - Norte</option>
+                            <option value="O1012">O1012 - Sur</option>
+                            <option value="O1014">O1014 - Este</option>
+                        </select>
+                        <input type="text" id="buscar-equipo" placeholder="Buscar equipo...">
+                        <button id="btn-aplicar-filtros-inventario">Aplicar Filtros</button>
+                        <button id="btn-agregar-equipo">Agregar Equipo</button>
+                        <button id="btn-dispositivo-nuevo">Dispositivo Nuevo</button>
+                        <button id="btn-exportar-inventario">Exportar</button>
+                    </div>
+                    <div class="resumen-cards">
+                        <div class="resumen-card">
+                            <h3>Total Equipos</h3>
+                            <div class="resumen-valor" id="total-equipos">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>Operativos</h3>
+                            <div class="resumen-valor" id="equipos-operativos">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>En Mantenimiento</h3>
+                            <div class="resumen-valor" id="equipos-mantenimiento">0</div>
+                        </div>
+                        <div class="resumen-card">
+                            <h3>Inactivos</h3>
+                            <div class="resumen-valor" id="equipos-inactivos">0</div>
+                        </div>
+                    </div>
+                    <div class="tabla-container">
+                        <table class="tabla" id="tabla-inventario">
+                            <thead>
+                                <tr>
+                                    <th>Equipo</th>
+                                    <th>Serial</th>
+                                    <th>MAC</th>
+                                    <th>IP</th>
+                                    <th>Oficina</th>
+                                    <th>Utilidad Operativa</th>
+                                    <th>Última Reparación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Los equipos se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Sección de Notificaciones -->
+                <section id="notificaciones" class="seccion-contenido">
+                    <h2><span>📧</span>Notificaciones del Sistema</h2>
+                    <div class="filtros">
+                        <select id="filtro-tipo-notificaciones">
+                            <option value="">Todos los tipos</option>
+                            <option value="ticket">Tickets</option>
+                            <option value="sistema">Sistema</option>
+                            <option value="inventario">Inventario</option>
+                        </select>
+                        <button id="btn-marcar-todas-leidas">Marcar Todas como Leídas</button>
+                        <button id="btn-limpiar-notificaciones">Limpiar Notificaciones</button>
+                    </div>
+                    <div class="tabla-container">
+                        <table class="tabla" id="tabla-notificaciones">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Mensaje</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Las notificaciones se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para checklist de técnico -->
+    <div id="modal-checklist" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3 class="modal-titulo">Checklist del Ticket - <span id="ticket-id-checklist"></span></h3>
+                <button class="modal-cerrar">&times;</button>
+            </div>
+            <div id="checklist-contenido">
+                <!-- Contenido del checklist se cargará dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar equipo -->
+    <div id="modal-equipo" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3 class="modal-titulo" id="modal-titulo-equipo">Agregar Equipo</h3>
+                <button class="modal-cerrar">&times;</button>
+            </div>
+            <form id="form-equipo">
+                <div class="form-group">
+                    <label for="equipo-nombre">Equipo</label>
+                    <input type="text" id="equipo-nombre" required placeholder="Nombre del equipo">
+                </div>
+                <div class="form-group">
+                    <label for="equipo-serial">Serial</label>
+                    <input type="text" id="equipo-serial" required placeholder="Número de serie">
+                </div>
+                <div class="form-group">
+                    <label for="equipo-mac">MAC</label>
+                    <input type="text" id="equipo-mac" required placeholder="Dirección MAC">
+                </div>
+                <div class="form-group">
+                    <label for="equipo-ip">IP</label>
+                    <input type="text" id="equipo-ip" required placeholder="Dirección IP">
+                </div>
+                <div class="form-group">
+                    <label for="equipo-oficina">Oficina</label>
+                    <select id="equipo-oficina" required>
+                        <option value="">Seleccionar oficina</option>
+                        <option value="O1001">O1001 - Sucursal Central</option>
+                        <option value="O1003">O1003 - Sucursal Norte</option>
+                        <option value="O1012">O1012 - Sucursal Sur</option>
+                        <option value="O1014">O1014 - Sucursal Este</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="equipo-utilidad">Utilidad Operativa</label>
+                    <select id="equipo-utilidad" required>
+                        <option value="Operativo">Operativo</option>
+                        <option value="En Mantenimiento">En Mantenimiento</option>
+                        <option value="Inactivo">Inactivo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="equipo-ultima-reparacion">Última Reparación</label>
+                    <input type="date" id="equipo-ultima-reparacion">
+                </div>
+                <div class="form-group">
+                    <label for="equipo-descripcion">Descripción (Opcional)</label>
+                    <textarea id="equipo-descripcion" rows="3" placeholder="Descripción adicional del equipo"></textarea>
+                </div>
+                <div class="form-botones">
+                    <div class="contador-equipos" id="contador-equipos">
+                        Total de equipos cargados: <span id="numero-equipos">0</span>
+                    </div>
+                    <div class="botones-accion">
+                        <button type="button" class="btn-cancelar" id="btn-cancelar-equipo">Cancelar</button>
+                        <button type="submit" class="btn-guardar">Guardar Equipo</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para dispositivo nuevo -->
+    <div id="modal-dispositivo-nuevo" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3 class="modal-titulo">Registrar Dispositivo Nuevo</h3>
+                <button class="modal-cerrar">&times;</button>
+            </div>
+            <form id="form-dispositivo-nuevo">
+                <div class="form-group">
+                    <label for="dispositivo-tipo">Tipo de Dispositivo</label>
+                    <select id="dispositivo-tipo" required>
+                        <option value="">Seleccionar tipo</option>
+                        <option value="Laptop">Laptop</option>
+                        <option value="Desktop">Desktop</option>
+                        <option value="Tablet">Tablet</option>
+                        <option value="Smartphone">Smartphone</option>
+                        <option value="Servidor">Servidor</option>
+                        <option value="Switch">Switch</option>
+                        <option value="Router">Router</option>
+                        <option value="Impresora">Impresora</option>
+                        <option value="Monitor">Monitor</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dispositivo-marca">Marca</label>
+                    <input type="text" id="dispositivo-marca" required placeholder="Marca del dispositivo">
+                </div>
+                <div class="form-group">
+                    <label for="dispositivo-modelo">Modelo</label>
+                    <input type="text" id="dispositivo-modelo" required placeholder="Modelo del dispositivo">
+                </div>
+                <div class="form-group">
+                    <label for="dispositivo-serial">Serial</label>
+                    <input type="text" id="dispositivo-serial" required placeholder="Número de serie">
+                </div>
+                <div class="form-group">
+                    <label for="dispositivo-oficina">Oficina</label>
+                    <select id="dispositivo-oficina" required>
+                        <option value="">Seleccionar oficina</option>
+                        <option value="O1001">O1001 - Sucursal Central</option>
+                        <option value="O1003">O1003 - Sucursal Norte</option>
+                        <option value="O1012">O1012 - Sucursal Sur</option>
+                        <option value="O1014">O1014 - Sucursal Este</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dispositivo-fecha-compra">Fecha de Compra</label>
+                    <input type="date" id="dispositivo-fecha-compra" required>
+                </div>
+                <div class="form-group">
+                    <label for="dispositivo-garantia">Garantía (meses)</label>
+                    <input type="number" id="dispositivo-garantia" min="0" value="12">
+                </div>
+                <div class="form-group">
+                    <label for="dispositivo-proveedor">Proveedor</label>
+                    <input type="text" id="dispositivo-proveedor" placeholder="Nombre del proveedor">
+                </div>
+                <div class="form-group">
+                    <label for="dispositivo-notas">Notas Adicionales</label>
+                    <textarea id="dispositivo-notas" rows="3" placeholder="Información adicional del dispositivo"></textarea>
+                </div>
+                <div class="form-botones">
+                    <div class="contador-equipos">
+                        Total de equipos cargados: <span id="numero-equipos-dispositivo">0</span>
+                    </div>
+                    <div class="botones-accion">
+                        <button type="button" class="btn-cancelar" id="btn-cancelar-dispositivo">Cancelar</button>
+                        <button type="submit" class="btn-guardar">Registrar Dispositivo</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==============================
+        // SISTEMA DE AUTENTICACIÓN
+        // ==============================
+
+        // Base de datos de usuarios
+        const usuarios = [
+            {
+                username: "admin1",
+                password: "admin123",
+                nombre: "Administrador 1",
+                rol: "administrador",
+                permisos: ["todos"]
+            },
+            {
+                username: "admin2",
+                password: "admin456",
+                nombre: "Administrador 2",
+                rol: "administrador",
+                permisos: ["todos"]
+            },
+            {
+                username: "tecnico1",
+                password: "tecnico123",
+                nombre: "Gilbert Valenzuela",
+                rol: "tecnico",
+                permisos: ["tickets", "inventario", "checklist"]
+            },
+            {
+                username: "tecnico2",
+                password: "tecnico456",
+                nombre: "Jaaziel Castro",
+                rol: "tecnico",
+                permisos: ["tickets", "inventario", "checklist"]
+            }
+        ];
+
+        let usuarioActual = null;
+
+        // Función para verificar credenciales
+        function verificarCredenciales(username, password) {
+            return usuarios.find(user => 
+                user.username === username && user.password === password
+            );
+        }
+
+        // Función para iniciar sesión
+        document.getElementById('form-login').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('login-usuario').value;
+            const password = document.getElementById('login-password').value;
+            
+            const usuario = verificarCredenciales(username, password);
+            
+            if (usuario) {
+                usuarioActual = usuario;
+                mostrarSistemaPrincipal();
+                mostrarMensaje(`Bienvenido, ${usuario.nombre}`, 'exito');
+            } else {
+                mostrarMensaje('Credenciales incorrectas. Intente nuevamente.', 'error');
+            }
+        });
+
+        // Función para mostrar el sistema principal
+        function mostrarSistemaPrincipal() {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('sistema-principal').style.display = 'block';
+            document.getElementById('user-display-name').textContent = usuarioActual.nombre;
+            
+            // Configurar permisos según el rol
+            configurarPermisosUsuario();
+            
+            // Cargar datos iniciales
+            cargarDatosGuardados();
+            cargarSeccion('registro');
+        }
+
+        // Función para configurar permisos según el rol del usuario
+        function configurarPermisosUsuario() {
+            const botonesPanel = document.querySelectorAll('#panel-control button');
+            
+            if (usuarioActual.rol === 'tecnico') {
+                // Los técnicos no pueden acceder al panel de encargado
+                document.getElementById('btn-encargado').disabled = true;
+                document.getElementById('btn-encargado').title = 'Acceso restringido para técnicos';
+            }
+        }
+
+        // Función para cerrar sesión
+        document.getElementById('btn-logout').addEventListener('click', function() {
+            usuarioActual = null;
+            document.getElementById('sistema-principal').style.display = 'none';
+            document.getElementById('login-container').style.display = 'flex';
+            document.getElementById('form-login').reset();
+        });
+
+        // ==============================
+        // SISTEMA PRINCIPAL DE GESTIÓN
+        // ==============================
+
+        // Base de datos de tickets
+        let tickets = [
+            {
+                id: "TICKET-001",
+                titulo: "Error en sistema de facturación",
+                usuario: "Juan Pérez",
+                sucursal: "O1001",
+                tecnico: "Gilbert Valenzuela",
+                prioridad: "critico",
+                estado: "en_proceso",
+                fechaReporte: "2023-11-15T08:30:00",
+                ultimaActualizacion: "2023-11-15T10:15:00",
+                descripcion: "El sistema de facturación no permite generar facturas para clientes corporativos.",
+                tiempoResolucion: null,
+                checklist: [
+                    { id: 1, descripcion: "Verificar conexión a base de datos", estado: "resuelto" },
+                    { id: 2, descripcion: "Revisar logs de errores", estado: "resuelto" },
+                    { id: 3, descripcion: "Probar funcionalidad de facturación", estado: "pausa" },
+                    { id: 4, descripcion: "Documentar solución", estado: "no-concluido" }
+                ],
+                seguimientos: [
+                    {
+                        fecha: "2023-11-15T09:00:00",
+                        usuario: "Gilbert Valenzuela",
+                        comentario: "Revisando logs del sistema",
+                        accion: "en_proceso"
+                    }
+                ]
+            },
+            {
+                id: "TICKET-002",
+                titulo: "Problema con impresora de tickets",
+                usuario: "María García",
+                sucursal: "O1003",
+                tecnico: "Jaaziel Castro",
+                prioridad: "alto",
+                estado: "pendiente",
+                fechaReporte: "2023-11-14T14:20:00",
+                ultimaActualizacion: "2023-11-14T14:20:00",
+                descripcion: "La impresora de tickets no responde, muestra luz roja intermitente.",
+                tiempoResolucion: null,
+                checklist: [
+                    { id: 1, descripcion: "Verificar conexión eléctrica", estado: "no-concluido" },
+                    { id: 2, descripcion: "Revisar nivel de tinta", estado: "no-concluido" },
+                    { id: 3, descripcion: "Comprobar conexión de red", estado: "no-concluido" }
+                ],
+                seguimientos: []
+            },
+            {
+                id: "TICKET-003",
+                titulo: "Software contable desactualizado",
+                usuario: "Carlos Rodríguez",
+                sucursal: "O1012",
+                tecnico: "Gilbert Valenzuela",
+                prioridad: "medio",
+                estado: "resuelto",
+                fechaReporte: "2023-11-10T09:15:00",
+                ultimaActualizacion: "2023-11-12T16:45:00",
+                descripcion: "Se requiere actualizar el software de gestión a la versión 2.5",
+                tiempoResolucion: 55.5,
+                checklist: [
+                    { id: 1, descripcion: "Descargar actualización", estado: "resuelto" },
+                    { id: 2, descripcion: "Realizar backup de datos", estado: "resuelto" },
+                    { id: 3, descripcion: "Instalar actualización", estado: "resuelto" },
+                    { id: 4, descripcion: "Verificar funcionamiento", estado: "resuelto" }
+                ],
+                seguimientos: [
+                    {
+                        fecha: "2023-11-12T16:45:00",
+                        usuario: "Gilbert Valenzuela",
+                        comentario: "Actualización completada exitosamente",
+                        accion: "resuelto"
+                    }
+                ]
+            }
+        ];
+
+        // Base de datos de equipos
+        let equipos = [
+            {
+                id: 1,
+                equipo: "Servidor Principal",
+                serial: "SRV001",
+                mac: "00:1B:44:11:3A:B7",
+                ip: "192.168.1.10",
+                oficina: "O1001",
+                utilidad: "Operativo",
+                ultimaReparacion: "2023-10-15",
+                descripcion: "Servidor principal de la empresa",
+                tipo: "Servidor",
+                marca: "Dell",
+                modelo: "PowerEdge R740",
+                fechaCompra: "2022-05-10",
+                garantia: 36,
+                proveedor: "Dell Technologies"
+            },
+            {
+                id: 2,
+                equipo: "Router Cisco",
+                serial: "RT002",
+                mac: "00:1B:44:11:3A:B8",
+                ip: "192.168.1.1",
+                oficina: "O1001",
+                utilidad: "Operativo",
+                ultimaReparacion: "2023-09-20",
+                descripcion: "Router principal de la red",
+                tipo: "Router",
+                marca: "Cisco",
+                modelo: "ISR 4331",
+                fechaCompra: "2021-08-15",
+                garantia: 24,
+                proveedor: "Cisco Systems"
+            }
+        ];
+
+        // Base de datos de notificaciones
+        let notificaciones = [
+            {
+                id: 1,
+                fecha: "2023-11-15T08:30:00",
+                tipo: "ticket",
+                mensaje: "Nuevo ticket crítico reportado por Juan Pérez",
+                leida: false
+            },
+            {
+                id: 2,
+                fecha: "2023-11-14T14:20:00",
+                tipo: "ticket",
+                mensaje: "Ticket asignado a Jaaziel Castro",
+                leida: true
+            }
+        ];
+
+        // ==============================
+        // FUNCIONALIDADES DEL SISTEMA
+        // ==============================
+
+        // Navegación entre secciones
+        function configurarNavegacion() {
+            const botones = document.querySelectorAll('#panel-control button');
+            
+            botones.forEach(boton => {
+                boton.addEventListener('click', function() {
+                    if (this.disabled) {
+                        mostrarMensaje('No tiene permisos para acceder a esta sección', 'advertencia');
+                        return;
+                    }
+                    
+                    // Remover clase activa de todos los botones
+                    botones.forEach(b => b.classList.remove('active'));
+                    
+                    // Agregar clase activa al botón clickeado
+                    this.classList.add('active');
+                    
+                    // Ocultar todas las secciones
+                    document.querySelectorAll('.seccion-contenido').forEach(seccion => {
+                        seccion.classList.remove('active');
+                    });
+                    
+                    // Mostrar la sección correspondiente
+                    const idSeccion = this.id.replace('btn-', '');
+                    const seccionActiva = document.getElementById(idSeccion);
+                    
+                    if (seccionActiva) {
+                        seccionActiva.classList.add('active');
+                        
+                        // Cargar datos específicos de la sección
+                        cargarSeccion(idSeccion);
+                    }
+                });
+            });
+        }
+
+        // Cargar datos específicos de cada sección
+        function cargarSeccion(idSeccion) {
+            switch(idSeccion) {
+                case 'registro':
+                    // El formulario ya está listo
+                    break;
+                case 'espera':
+                    cargarTicketsPendientes();
+                    break;
+                case 'resueltos':
+                    cargarTicketsResueltos();
+                    break;
+                case 'encargado':
+                    if (usuarioActual.rol === 'administrador') {
+                        cargarPanelEncargado();
+                    }
+                    break;
+                case 'dashboard':
+                    cargarDashboard();
+                    break;
+                case 'inventario':
+                    cargarInventario();
+                    break;
+                case 'notificaciones':
+                    cargarNotificaciones();
+                    break;
+            }
+        }
+
+        // ==============================
+        // MÓDULO DE TICKETS
+        // ==============================
+
+        // Registrar nuevo ticket
+        document.getElementById('form-ticket').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nuevoTicket = {
+                id: 'TICKET-' + (tickets.length + 1).toString().padStart(3, '0'),
+                titulo: document.getElementById('ticket-titulo').value,
+                usuario: document.getElementById('ticket-usuario').value,
+                sucursal: document.getElementById('ticket-sucursal').value,
+                tecnico: document.getElementById('ticket-tecnico').value || "Por asignar",
+                prioridad: document.getElementById('ticket-prioridad').value,
+                estado: "pendiente",
+                fechaReporte: new Date().toISOString(),
+                ultimaActualizacion: new Date().toISOString(),
+                descripcion: document.getElementById('ticket-descripcion').value,
+                tiempoResolucion: null,
+                checklist: [
+                    { id: 1, descripcion: "Diagnóstico inicial del problema", estado: "no-concluido" },
+                    { id: 2, descripcion: "Identificación de la causa raíz", estado: "no-concluido" },
+                    { id: 3, descripcion: "Aplicación de la solución", estado: "no-concluido" },
+                    { id: 4, descripcion: "Verificación del funcionamiento", estado: "no-concluido" },
+                    { id: 5, descripcion: "Documentación de la solución", estado: "no-concluido" }
+                ],
+                seguimientos: []
+            };
+            
+            tickets.push(nuevoTicket);
+            
+            // Agregar notificación
+            notificaciones.unshift({
+                id: notificaciones.length + 1,
+                fecha: new Date().toISOString(),
+                tipo: "ticket",
+                mensaje: `Nuevo ticket ${nuevoTicket.prioridad} reportado por ${nuevoTicket.usuario}`,
+                leida: false
+            });
+            
+            guardarDatos();
+            this.reset();
+            
+            mostrarMensaje('Ticket registrado correctamente', 'exito');
+        });
+
+        // Cargar tickets pendientes
+        function cargarTicketsPendientes() {
+            const tbody = document.getElementById('tabla-pendientes').querySelector('tbody');
+            const ticketsPendientes = tickets.filter(t => t.estado === 'pendiente' || t.estado === 'en_proceso' || t.estado === 'pausa');
+            
+            tbody.innerHTML = '';
+            
+            if (ticketsPendientes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="mensaje-vacio">No hay tickets pendientes</td></tr>';
+                return;
+            }
+            
+            ticketsPendientes.forEach(ticket => {
+                const fila = document.createElement('tr');
+                
+                let claseEstado = '';
+                let textoEstado = '';
+                
+                switch(ticket.estado) {
+                    case 'pendiente':
+                        claseEstado = 'estado-pendiente';
+                        textoEstado = 'Pendiente';
+                        break;
+                    case 'en_proceso':
+                        claseEstado = 'estado-proceso';
+                        textoEstado = 'En Proceso';
+                        break;
+                    case 'pausa':
+                        claseEstado = 'estado-pausa';
+                        textoEstado = 'En Pausa';
+                        break;
+                }
+                
+                let clasePrioridad = '';
+                switch(ticket.prioridad) {
+                    case 'critico':
+                        clasePrioridad = 'prioridad-critico';
+                        break;
+                    case 'alto':
+                        clasePrioridad = 'prioridad-alto';
+                        break;
+                    case 'medio':
+                        clasePrioridad = 'prioridad-medio';
+                        break;
+                    case 'bajo':
+                        clasePrioridad = 'prioridad-bajo';
+                        break;
+                }
+                
+                // Verificar si el usuario actual es el técnico asignado o un administrador
+                const puedeGestionar = usuarioActual.rol === 'administrador' || 
+                                      usuarioActual.nombre === ticket.tecnico;
+                
+                fila.innerHTML = `
+                    <td>${ticket.id}</td>
+                    <td>${ticket.titulo}</td>
+                    <td>${ticket.usuario}</td>
+                    <td>${ticket.sucursal}</td>
+                    <td><span class="${clasePrioridad}">${ticket.prioridad.toUpperCase()}</span></td>
+                    <td>${ticket.tecnico}</td>
+                    <td><span class="${claseEstado}">${textoEstado}</span></td>
+                    <td>${new Date(ticket.fechaReporte).toLocaleDateString()}</td>
+                    <td class="acciones">
+                        <button class="accion-btn btn-seguimiento" onclick="verDetallesTicket('${ticket.id}')">Ver</button>
+                        ${puedeGestionar ? `<button class="accion-btn btn-checklist" onclick="abrirChecklist('${ticket.id}')">Checklist</button>` : ''}
+                        ${ticket.estado === 'pendiente' && usuarioActual.rol === 'administrador' ? 
+                          `<button class="accion-btn btn-asignar" onclick="asignarTicket('${ticket.id}')">Asignar</button>` : 
+                          ''}
+                        ${(ticket.estado === 'en_proceso' || ticket.estado === 'pausa') && puedeGestionar ? 
+                          `<button class="accion-btn btn-editar" onclick="actualizarTicket('${ticket.id}')">Actualizar</button>` : 
+                          ''}
+                    </td>
+                `;
+                
+                tbody.appendChild(fila);
+            });
+        }
+
+        // Cargar tickets resueltos
+        function cargarTicketsResueltos() {
+            const tbody = document.getElementById('tabla-resueltos').querySelector('tbody');
+            const ticketsResueltos = tickets.filter(t => t.estado === 'resuelto');
+            
+            tbody.innerHTML = '';
+            
+            if (ticketsResueltos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="mensaje-vacio">No hay tickets resueltos</td></tr>';
+                return;
+            }
+            
+            // Actualizar resumen
+            const totalResueltos = ticketsResueltos.length;
+            const tiempoPromedio = totalResueltos > 0 ? 
+                ticketsResueltos.reduce((sum, ticket) => sum + (ticket.tiempoResolucion || 0), 0) / totalResueltos : 0;
+            
+            document.getElementById('total-resueltos').textContent = totalResueltos;
+            document.getElementById('tiempo-promedio-resueltos').textContent = tiempoPromedio.toFixed(1) + 'h';
+            document.getElementById('efectividad-resueltos').textContent = '85%'; // Valor de ejemplo
+            
+            ticketsResueltos.forEach(ticket => {
+                const fila = document.createElement('tr');
+                
+                let clasePrioridad = '';
+                switch(ticket.prioridad) {
+                    case 'critico':
+                        clasePrioridad = 'prioridad-critico';
+                        break;
+                    case 'alto':
+                        clasePrioridad = 'prioridad-alto';
+                        break;
+                    case 'medio':
+                        clasePrioridad = 'prioridad-medio';
+                        break;
+                    case 'bajo':
+                        clasePrioridad = 'prioridad-bajo';
+                        break;
+                }
+                
+                fila.innerHTML = `
+                    <td>${ticket.id}</td>
+                    <td>${ticket.titulo}</td>
+                    <td>${ticket.usuario}</td>
+                    <td>${ticket.tecnico}</td>
+                    <td><span class="${clasePrioridad}">${ticket.prioridad.toUpperCase()}</span></td>
+                    <td>${new Date(ticket.ultimaActualizacion).toLocaleDateString()}</td>
+                    <td>${ticket.tiempoResolucion ? ticket.tiempoResolucion.toFixed(1) + 'h' : 'N/A'}</td>
+                    <td class="acciones">
+                        <button class="accion-btn btn-seguimiento" onclick="verDetallesTicket('${ticket.id}')">Ver</button>
+                        <button class="accion-btn btn-checklist" onclick="abrirChecklist('${ticket.id}')">Checklist</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(fila);
+            });
+        }
+
+        // ==============================
+        // MÓDULO DE CHECKLIST
+        // ==============================
+
+        function abrirChecklist(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            const modal = document.getElementById('modal-checklist');
+            const contenido = document.getElementById('checklist-contenido');
+            const titulo = document.getElementById('ticket-id-checklist');
+
+            titulo.textContent = ticketId;
+
+            // Verificar si el usuario tiene permisos para editar el checklist
+            const puedeEditar = usuarioActual.rol === 'administrador' || 
+                               usuarioActual.nombre === ticket.tecnico;
+
+            let checklistHTML = `
+                <div class="checklist-container">
+                    <h4>Checklist de Actividades</h4>
+                    <p><strong>Título:</strong> ${ticket.titulo}</p>
+                    <p><strong>Descripción:</strong> ${ticket.descripcion}</p>
+            `;
+
+            ticket.checklist.forEach((item, index) => {
+                let claseEstado = '';
+                switch(item.estado) {
+                    case 'resuelto':
+                        claseEstado = 'estado-resuelto';
+                        break;
+                    case 'no-concluido':
+                        claseEstado = 'estado-no-concluido';
+                        break;
+                    case 'pausa':
+                        claseEstado = 'estado-pausa';
+                        break;
+                }
+
+                checklistHTML += `
+                    <div class="checklist-item ${item.estado === 'resuelto' ? 'completado' : ''}">
+                        <div class="checklist-descripcion">
+                            ${index + 1}. ${item.descripcion}
+                        </div>
+                        <div class="checklist-estado">
+                            ${puedeEditar ? `
+                                <button class="estado-btn resuelto ${item.estado === 'resuelto' ? 'activo' : ''}" 
+                                        onclick="cambiarEstadoChecklist('${ticketId}', ${item.id}, 'resuelto')">
+                                    Resuelto
+                                </button>
+                                <button class="estado-btn no-concluido ${item.estado === 'no-concluido' ? 'activo' : ''}" 
+                                        onclick="cambiarEstadoChecklist('${ticketId}', ${item.id}, 'no-concluido')">
+                                    No Concluido
+                                </button>
+                                <button class="estado-btn pausa ${item.estado === 'pausa' ? 'activo' : ''}" 
+                                        onclick="cambiarEstadoChecklist('${ticketId}', ${item.id}, 'pausa')">
+                                    En Pausa
+                                </button>
+                            ` : `
+                                <span class="${claseEstado}">${item.estado.toUpperCase()}</span>
+                            `}
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Resumen del checklist
+            const totalItems = ticket.checklist.length;
+            const completados = ticket.checklist.filter(item => item.estado === 'resuelto').length;
+            const porcentaje = totalItems > 0 ? Math.round((completados / totalItems) * 100) : 0;
+
+            checklistHTML += `
+                <div class="checklist-resumen">
+                    <h4>Progreso del Checklist</h4>
+                    <p><strong>Completados:</strong> ${completados} de ${totalItems} (${porcentaje}%)</p>
+                    <div style="background: #e0e0e0; border-radius: 4px; height: 20px; margin: 10px 0;">
+                        <div style="background: #4caf50; width: ${porcentaje}%; height: 100%; border-radius: 4px; transition: width 0.3s;"></div>
+                    </div>
+                    ${puedeEditar ? `
+                        <button class="btn-guardar" onclick="finalizarTicket('${ticketId}')" 
+                                ${completados === totalItems ? '' : 'disabled'}>
+                            ${completados === totalItems ? 'Marcar como Resuelto' : 'Complete todos los items para resolver'}
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+
+            contenido.innerHTML = checklistHTML;
+            modal.style.display = 'flex';
+        }
+
+        function cambiarEstadoChecklist(ticketId, itemId, nuevoEstado) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            const item = ticket.checklist.find(i => i.id === itemId);
+            if (item) {
+                item.estado = nuevoEstado;
+                ticket.ultimaActualizacion = new Date().toISOString();
+                
+                // Actualizar estado general del ticket basado en el checklist
+                const totalItems = ticket.checklist.length;
+                const completados = ticket.checklist.filter(i => i.estado === 'resuelto').length;
+                
+                if (completados === totalItems) {
+                    ticket.estado = 'resuelto';
+                    ticket.tiempoResolucion = calcularTiempoResolucion(ticket);
+                } else if (ticket.checklist.some(i => i.estado === 'pausa')) {
+                    ticket.estado = 'pausa';
+                } else if (ticket.checklist.some(i => i.estado === 'no-concluido')) {
+                    ticket.estado = 'en_proceso';
+                }
+                
+                guardarDatos();
+                abrirChecklist(ticketId); // Recargar el checklist
+                mostrarMensaje('Estado actualizado correctamente', 'exito');
+            }
+        }
+
+        function finalizarTicket(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            ticket.estado = 'resuelto';
+            ticket.ultimaActualizacion = new Date().toISOString();
+            ticket.tiempoResolucion = calcularTiempoResolucion(ticket);
+            
+            guardarDatos();
+            document.getElementById('modal-checklist').style.display = 'none';
+            cargarTicketsPendientes();
+            mostrarMensaje('Ticket marcado como resuelto', 'exito');
+        }
+
+        function calcularTiempoResolucion(ticket) {
+            const fechaInicio = new Date(ticket.fechaReporte);
+            const fechaFin = new Date();
+            const diferencia = fechaFin - fechaInicio;
+            return diferencia / (1000 * 60 * 60); // Convertir a horas
+        }
+
+        // ==============================
+        // MÓDULO DE INVENTARIO
+        // ==============================
+
+        function cargarInventario() {
+            actualizarResumenInventario();
+            actualizarTablaInventario();
+            actualizarContadorEquipos();
+        }
+
+        function actualizarResumenInventario() {
+            const totalEquipos = equipos.length;
+            const equiposOperativos = equipos.filter(e => e.utilidad === 'Operativo').length;
+            const equiposMantenimiento = equipos.filter(e => e.utilidad === 'En Mantenimiento').length;
+            const equiposInactivos = equipos.filter(e => e.utilidad === 'Inactivo').length;
+
+            document.getElementById('total-equipos').textContent = totalEquipos;
+            document.getElementById('equipos-operativos').textContent = equiposOperativos;
+            document.getElementById('equipos-mantenimiento').textContent = equiposMantenimiento;
+            document.getElementById('equipos-inactivos').textContent = equiposInactivos;
+        }
+
+        function actualizarContadorEquipos() {
+            const totalEquipos = equipos.length;
+            document.getElementById('numero-equipos').textContent = totalEquipos;
+            document.getElementById('numero-equipos-dispositivo').textContent = totalEquipos;
+        }
+
+        function actualizarTablaInventario() {
+            const tbody = document.getElementById('tabla-inventario').querySelector('tbody');
+            const filtroUtilidad = document.getElementById('filtro-utilidad').value;
+            const filtroOficina = document.getElementById('filtro-oficina').value;
+            const busqueda = document.getElementById('buscar-equipo').value.toLowerCase();
+
+            let equiposFiltrados = equipos;
+
+            // Aplicar filtros
+            if (filtroUtilidad) {
+                equiposFiltrados = equiposFiltrados.filter(e => e.utilidad === filtroUtilidad);
+            }
+
+            if (filtroOficina) {
+                equiposFiltrados = equiposFiltrados.filter(e => e.oficina === filtroOficina);
+            }
+
+            if (busqueda) {
+                equiposFiltrados = equiposFiltrados.filter(e => 
+                    e.equipo.toLowerCase().includes(busqueda) ||
+                    e.serial.toLowerCase().includes(busqueda) ||
+                    e.mac.toLowerCase().includes(busqueda) ||
+                    e.ip.toLowerCase().includes(busqueda) ||
+                    (e.descripcion && e.descripcion.toLowerCase().includes(busqueda))
+                );
+            }
+
+            tbody.innerHTML = '';
+
+            if (equiposFiltrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="mensaje-vacio">No hay equipos que coincidan con los filtros aplicados</td></tr>';
+                return;
+            }
+
+            equiposFiltrados.forEach(equipo => {
+                const fila = document.createElement('tr');
+                let claseEstado = '';
+                
+                switch(equipo.utilidad) {
+                    case 'Operativo':
+                        claseEstado = 'estado-operativo';
+                        break;
+                    case 'En Mantenimiento':
+                        claseEstado = 'estado-mantenimiento';
+                        break;
+                    case 'Inactivo':
+                        claseEstado = 'estado-inactivo';
+                        break;
+                }
+
+                // Obtener nombre de la oficina
+                let nombreOficina = '';
+                switch(equipo.oficina) {
+                    case 'O1001':
+                        nombreOficina = 'Central';
+                        break;
+                    case 'O1003':
+                        nombreOficina = 'Norte';
+                        break;
+                    case 'O1012':
+                        nombreOficina = 'Sur';
+                        break;
+                    case 'O1014':
+                        nombreOficina = 'Este';
+                        break;
+                    default:
+                        nombreOficina = equipo.oficina;
+                }
+
+                fila.innerHTML = `
+                    <td>${equipo.equipo}</td>
+                    <td>${equipo.serial}</td>
+                    <td>${equipo.mac}</td>
+                    <td>${equipo.ip}</td>
+                    <td>${equipo.oficina} - ${nombreOficina}</td>
+                    <td><span class="${claseEstado}">${equipo.utilidad}</span></td>
+                    <td>${equipo.ultimaReparacion || 'N/A'}</td>
+                    <td class="acciones">
+                        <button class="accion-btn btn-editar" onclick="editarEquipo(${equipo.id})">Editar</button>
+                        ${usuarioActual.rol === 'administrador' ? 
+                          `<button class="accion-btn btn-eliminar" onclick="eliminarEquipo(${equipo.id})">Eliminar</button>` : 
+                          ''}
+                    </td>
+                `;
+                
+                tbody.appendChild(fila);
+            });
+        }
+
+        // Funciones para inventario (se mantienen igual que antes)
+        // ... [código de inventario anterior]
+
+        // ==============================
+        // MÓDULO DE DASHBOARD
+        // ==============================
+
+        function cargarDashboard() {
+            // Actualizar resumen
+            const totalTickets = tickets.length;
+            const ticketsResueltos = tickets.filter(t => t.estado === 'resuelto').length;
+            const ticketsProceso = tickets.filter(t => t.estado === 'en_proceso').length;
+            const ticketsPendientes = tickets.filter(t => t.estado === 'pendiente').length;
+            const ticketsPausa = tickets.filter(t => t.estado === 'pausa').length;
+            
+            document.getElementById('dashboard-total').textContent = totalTickets;
+            document.getElementById('dashboard-resueltos').textContent = ticketsResueltos;
+            document.getElementById('dashboard-proceso').textContent = ticketsProceso + ticketsPausa;
+            document.getElementById('dashboard-pendientes').textContent = ticketsPendientes;
+            
+            // Crear gráficos
+            crearGraficosDashboard();
+        }
+
+        function crearGraficosDashboard() {
+            // Gráfico de prioridades
+            const ctxPrioridad = document.getElementById('chart-prioridad').getContext('2d');
+            const prioridades = ['critico', 'alto', 'medio', 'bajo'];
+            const datosPrioridad = prioridades.map(p => 
+                tickets.filter(t => t.prioridad === p).length
+            );
+            
+            new Chart(ctxPrioridad, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Crítico', 'Alto', 'Medio', 'Bajo'],
+                    datasets: [{
+                        data: datosPrioridad,
+                        backgroundColor: [
+                            'rgba(211, 47, 47, 0.7)',
+                            'rgba(255, 152, 0, 0.7)',
+                            'rgba(255, 193, 7, 0.7)',
+                            'rgba(117, 117, 117, 0.7)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            
+            // Gráfico de estados
+            const ctxEstado = document.getElementById('chart-estado').getContext('2d');
+            const estados = ['pendiente', 'en_proceso', 'pausa', 'resuelto'];
+            const datosEstado = estados.map(e => 
+                tickets.filter(t => t.estado === e).length
+            );
+            
+            new Chart(ctxEstado, {
+                type: 'pie',
+                data: {
+                    labels: ['Pendientes', 'En Proceso', 'En Pausa', 'Resueltos'],
+                    datasets: [{
+                        data: datosEstado,
+                        backgroundColor: [
+                            'rgba(255, 193, 7, 0.7)',
+                            'rgba(33, 150, 243, 0.7)',
+                            'rgba(255, 152, 0, 0.7)',
+                            'rgba(76, 175, 80, 0.7)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // ==============================
+        // FUNCIONES AUXILIARES
+        // ==============================
+
+        // Guardar datos en localStorage
+        function guardarDatos() {
+            const datos = {
+                tickets,
+                equipos,
+                notificaciones
+            };
+            localStorage.setItem('sistemaCarioca', JSON.stringify(datos));
+        }
+
+        // Cargar datos desde localStorage
+        function cargarDatosGuardados() {
+            const datosGuardados = localStorage.getItem('sistemaCarioca');
+            if (datosGuardados) {
+                const datos = JSON.parse(datosGuardados);
+                if (datos.tickets) tickets = datos.tickets;
+                if (datos.equipos) equipos = datos.equipos;
+                if (datos.notificaciones) notificaciones = datos.notificaciones;
+            }
+        }
+
+        // Mostrar mensajes al usuario
+        function mostrarMensaje(mensaje, tipo) {
+            const mensajeDiv = document.createElement('div');
+            mensajeDiv.className = `mensaje-sistema mensaje-${tipo}`;
+            mensajeDiv.textContent = mensaje;
+            
+            document.body.appendChild(mensajeDiv);
+            
+            setTimeout(() => {
+                mensajeDiv.classList.add('mostrar');
+            }, 100);
+            
+            setTimeout(() => {
+                mensajeDiv.classList.remove('mostrar');
+                setTimeout(() => {
+                    document.body.removeChild(mensajeDiv);
+                }, 300);
+            }, 4000);
+        }
+
+        // Funciones placeholder para funcionalidades futuras
+        function verDetallesTicket(id) {
+            mostrarMensaje(`Detalles del ticket ${id} - Funcionalidad en desarrollo`, 'info');
+        }
+
+        function asignarTicket(id) {
+            const ticket = tickets.find(t => t.id === id);
+            if (ticket) {
+                const tecnicos = ['Gilbert Valenzuela', 'Jaaziel Castro'];
+                const tecnicoAleatorio = tecnicos[Math.floor(Math.random() * tecnicos.length)];
+                
+                ticket.tecnico = tecnicoAleatorio;
+                ticket.estado = 'en_proceso';
+                ticket.ultimaActualizacion = new Date().toISOString();
+                
+                guardarDatos();
+                cargarTicketsPendientes();
+                mostrarMensaje(`Ticket ${id} asignado a ${tecnicoAleatorio}`, 'exito');
+            }
+        }
+
+        function actualizarTicket(id) {
+            mostrarMensaje(`Actualizando ticket ${id} - Funcionalidad en desarrollo`, 'info');
+        }
+
+        function cargarPanelEncargado() {
+            // Implementación básica del panel de encargado
+            const tbody = document.getElementById('tabla-encargado').querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            tickets.forEach(ticket => {
+                const fila = document.createElement('tr');
+                
+                let claseEstado = '';
+                switch(ticket.estado) {
+                    case 'pendiente':
+                        claseEstado = 'estado-pendiente';
+                        break;
+                    case 'en_proceso':
+                        claseEstado = 'estado-proceso';
+                        break;
+                    case 'pausa':
+                        claseEstado = 'estado-pausa';
+                        break;
+                    case 'resuelto':
+                        claseEstado = 'estado-resuelto';
+                        break;
+                }
+                
+                let clasePrioridad = '';
+                switch(ticket.prioridad) {
+                    case 'critico':
+                        clasePrioridad = 'prioridad-critico';
+                        break;
+                    case 'alto':
+                        clasePrioridad = 'prioridad-alto';
+                        break;
+                    case 'medio':
+                        clasePrioridad = 'prioridad-medio';
+                        break;
+                    case 'bajo':
+                        clasePrioridad = 'prioridad-bajo';
+                        break;
+                }
+                
+                fila.innerHTML = `
+                    <td>${ticket.id}</td>
+                    <td>${ticket.titulo}</td>
+                    <td>${ticket.usuario}</td>
+                    <td><span class="${clasePrioridad}">${ticket.prioridad.toUpperCase()}</span></td>
+                    <td>${new Date(ticket.fechaReporte).toLocaleDateString()}</td>
+                    <td>${ticket.tecnico}</td>
+                    <td><span class="${claseEstado}">${ticket.estado.toUpperCase()}</span></td>
+                    <td class="acciones">
+                        <button class="accion-btn btn-seguimiento" onclick="verDetallesTicket('${ticket.id}')">Ver</button>
+                        <button class="accion-btn btn-checklist" onclick="abrirChecklist('${ticket.id}')">Checklist</button>
+                        ${ticket.estado === 'pendiente' ? 
+                          `<button class="accion-btn btn-asignar" onclick="asignarTicket('${ticket.id}')">Asignar</button>` : 
+                          ''}
+                    </td>
+                `;
+                
+                tbody.appendChild(fila);
+            });
+            
+            // Actualizar resumen
+            const totalPendientes = tickets.filter(t => t.estado === 'pendiente').length;
+            const totalProceso = tickets.filter(t => t.estado === 'en_proceso').length;
+            const totalCriticos = tickets.filter(t => t.prioridad === 'critico').length;
+            const tiempoPromedio = tickets.filter(t => t.estado === 'resuelto').length > 0 ? 
+                tickets.filter(t => t.estado === 'resuelto').reduce((sum, t) => sum + (t.tiempoResolucion || 0), 0) / 
+                tickets.filter(t => t.estado === 'resuelto').length : 0;
+            
+            document.getElementById('total-pendientes').textContent = totalPendientes;
+            document.getElementById('total-proceso').textContent = totalProceso;
+            document.getElementById('total-criticos').textContent = totalCriticos;
+            document.getElementById('tiempo-promedio').textContent = tiempoPromedio.toFixed(1) + 'h';
+        }
+
+        // Configurar eventos
+        function configurarEventos() {
+            // Cerrar modal de checklist
+            document.querySelector('#modal-checklist .modal-cerrar').addEventListener('click', function() {
+                document.getElementById('modal-checklist').style.display = 'none';
+            });
+            
+            document.getElementById('modal-checklist').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+
+            // Filtros de tickets pendientes
+            document.getElementById('btn-aplicar-filtros-pendientes').addEventListener('click', cargarTicketsPendientes);
+            document.getElementById('btn-exportar-pendientes').addEventListener('click', function() {
+                mostrarMensaje('Exportando lista de tickets pendientes...', 'info');
+            });
+            
+            // Filtros de tickets resueltos
+            document.getElementById('btn-aplicar-filtros-resueltos').addEventListener('click', cargarTicketsResueltos);
+            document.getElementById('btn-exportar-resueltos').addEventListener('click', function() {
+                mostrarMensaje('Exportando reporte de tickets resueltos...', 'info');
+            });
+            
+            // Filtros de inventario
+            document.getElementById('btn-aplicar-filtros-inventario').addEventListener('click', cargarInventario);
+            document.getElementById('btn-exportar-inventario').addEventListener('click', function() {
+                mostrarMensaje('Exportando inventario...', 'info');
+            });
+            
+            // Botones del panel de encargado
+            document.getElementById('btn-asignar-lote').addEventListener('click', function() {
+                // Asignar todos los tickets pendientes aleatoriamente
+                const ticketsPendientes = tickets.filter(t => t.estado === 'pendiente');
+                const tecnicos = ['Gilbert Valenzuela', 'Jaaziel Castro'];
+                
+                ticketsPendientes.forEach(ticket => {
+                    const tecnicoAleatorio = tecnicos[Math.floor(Math.random() * tecnicos.length)];
+                    ticket.tecnico = tecnicoAleatorio;
+                    ticket.estado = 'en_proceso';
+                    ticket.ultimaActualizacion = new Date().toISOString();
+                });
+                
+                guardarDatos();
+                cargarPanelEncargado();
+                mostrarMensaje(`Se asignaron ${ticketsPendientes.length} tickets automáticamente`, 'exito');
+            });
+            
+            document.getElementById('btn-generar-reporte').addEventListener('click', function() {
+                mostrarMensaje('Generando reporte mensual...', 'info');
+            });
+            
+            document.getElementById('btn-limpiar-asignaciones').addEventListener('click', function() {
+                const ticketsAsignados = tickets.filter(t => t.estado === 'en_proceso' || t.estado === 'pausa');
+                
+                ticketsAsignados.forEach(ticket => {
+                    ticket.tecnico = "Por asignar";
+                    ticket.estado = 'pendiente';
+                    ticket.ultimaActualizacion = new Date().toISOString();
+                });
+                
+                guardarDatos();
+                cargarPanelEncargado();
+                mostrarMensaje(`Se limpiaron ${ticketsAsignados.length} asignaciones`, 'exito');
+            });
+            
+            // Botones de notificaciones
+            document.getElementById('btn-marcar-todas-leidas').addEventListener('click', function() {
+                notificaciones.forEach(n => n.leida = true);
+                guardarDatos();
+                cargarNotificaciones();
+                mostrarMensaje('Todas las notificaciones marcadas como leídas', 'exito');
+            });
+            
+            document.getElementById('btn-limpiar-notificaciones').addEventListener('click', function() {
+                notificaciones = [];
+                guardarDatos();
+                cargarNotificaciones();
+                mostrarMensaje('Notificaciones limpiadas', 'exito');
+            });
+        }
+
+        // ==============================
+        // INICIALIZACIÓN DEL SISTEMA
+        // ==============================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Inicializando Sistema de Gestión CARIOCA SRL...');
+            
+            // Configurar navegación
+            configurarNavegacion();
+            
+            // Configurar eventos
+            configurarEventos();
+            
+            console.log('✅ Sistema inicializado correctamente');
+        });
+    </script>
+</body>
+</html>
